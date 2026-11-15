@@ -12,41 +12,14 @@ import InsightsAlertas from './pages/InsightsAlertas'
 import MisTickets from './pages/MisTickets'
 import SonoraParticleHero from './components/sonora/SonoraParticleHero'
 import { AuroraBackground } from '@/components/ui/aurora-background'
+import Brain3DLoader from '@/components/ui/Brain3DLoader'
 
 // Componente para proteger rutas
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
 
   if (loading) {
-    return (
-      <AuroraBackground showRadialGradient>
-        <div
-          style={{
-            minHeight: '100vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <img
-            src="/logo-mybrain.png"
-            alt=""
-            width={72}
-            height={72}
-            decoding="async"
-            style={{
-              width: 72,
-              height: 'auto',
-              maxHeight: 72,
-              objectFit: 'contain',
-              animation: 'pulse-glow 2s ease-in-out infinite',
-              filter:
-                'drop-shadow(0 0 0.5px rgba(0,0,0,0.12)) drop-shadow(0 1px 2px rgba(0,0,0,0.06))',
-            }}
-          />
-        </div>
-      </AuroraBackground>
-    )
+    return <Brain3DLoader />
   }
 
   if (!user) {
@@ -60,7 +33,9 @@ function ProtectedRoute({ children }) {
 function PublicRoute({ children }) {
   const { user, loading } = useAuth()
 
-  if (loading) return null
+  if (loading) {
+    return <Brain3DLoader />
+  }
 
   if (user) {
     return <Navigate to="/dashboard" replace />

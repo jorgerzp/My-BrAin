@@ -8,6 +8,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const checkSession = async () => {
+      const startTime = Date.now()
       try {
         const res = await fetch('/api/auth/me')
         const data = await res.json()
@@ -30,6 +31,11 @@ export function AuthProvider({ children }) {
           }
         }
       } finally {
+        const elapsed = Date.now() - startTime
+        const minLoadingTime = 1100
+        if (elapsed < minLoadingTime) {
+          await new Promise((resolve) => setTimeout(resolve, minLoadingTime - elapsed))
+        }
         setLoading(false)
       }
     }
