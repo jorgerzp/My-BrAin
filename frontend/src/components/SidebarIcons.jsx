@@ -4,7 +4,7 @@ import { useId } from 'react'
  * Iconos táctiles estilo squircle minimalista (crema, arena y espresso)
  * para las secciones del menú lateral.
  */
-function SquircleBase({ variant = 'cream', children }) {
+function SquircleBase({ variant = 'cream', size = 28, className = 'sidebar-squircle-svg', children }) {
   const uid = useId().replace(/:/g, '')
   const gradId = `sq-grad-${variant}-${uid}`
   const shadowId = `sq-sh-${uid}`
@@ -33,11 +33,11 @@ function SquircleBase({ variant = 'cream', children }) {
   return (
     <svg
       viewBox="0 0 40 40"
-      width="28"
-      height="28"
+      width={size}
+      height={size}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="sidebar-squircle-svg"
+      className={className}
     >
       <defs>
         <linearGradient id={gradId} x1="6" y1="3" x2="34" y2="38" gradientUnits="userSpaceOnUse">
@@ -232,4 +232,68 @@ export const MENU_ICONS = {
   tickets: MenuIconTickets,
   perfil: MenuIconPerfil,
   logout: MenuIconLogout,
+}
+
+export function FinIconIngresos({ size = 42 }) {
+  return (
+    <SquircleBase variant="cream" size={size} className="fin-squircle-svg">
+      <path
+        d="M11.5 25.5L17.2 19.8L21.2 22.8L28.5 14.5"
+        stroke="#8C6E4B"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M23.8 14.5H28.5V19.2"
+        stroke="#8C6E4B"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </SquircleBase>
+  )
+}
+
+export function FinIconGastos({ size = 42 }) {
+  return (
+    <SquircleBase variant="sand" size={size} className="fin-squircle-svg">
+      <path
+        d="M11.5 14.5L17.2 20.2L21.2 17.2L28.5 25.5"
+        stroke="#FAF5EC"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M23.8 25.5H28.5V20.8"
+        stroke="#FAF5EC"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </SquircleBase>
+  )
+}
+
+export function FinIconAhorro({ size = 42 }) {
+  return (
+    <SquircleBase variant="cream" size={size} className="fin-squircle-svg">
+      <rect x="11" y="16" width="18" height="12.5" rx="4" fill="#C4AA85" />
+      <rect x="16.5" y="18.6" width="7" height="1.8" rx="0.9" fill="#FAF5EC" />
+      <circle cx="20" cy="12.4" r="2.3" fill="#B2946D" />
+    </SquircleBase>
+  )
+}
+
+export function FinIconBalance({ size = 42 }) {
+  return (
+    <SquircleBase variant="dark" size={size} className="fin-squircle-svg">
+      <line x1="20" y1="11.5" x2="20" y2="27.5" stroke="#C5AC87" strokeWidth="2" strokeLinecap="round" />
+      <line x1="12.5" y1="15.5" x2="27.5" y2="15.5" stroke="#F6F0E6" strokeWidth="2" strokeLinecap="round" />
+      <path d="M12.5 15.5L10.5 21.5H14.5L12.5 15.5Z" fill="#C5AC87" />
+      <path d="M27.5 15.5L25.5 21.5H29.5L27.5 15.5Z" fill="#C5AC87" />
+      <line x1="15.5" y1="27.5" x2="24.5" y2="27.5" stroke="#F6F0E6" strokeWidth="2" strokeLinecap="round" />
+    </SquircleBase>
+  )
 }

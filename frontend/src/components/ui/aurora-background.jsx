@@ -1,8 +1,9 @@
 import { cn } from '@/lib/utils'
 
 /**
- * Canvas atmosférico estilo Apple (macOS Sonoma / visionOS Liquid Glass):
- * base #F5F5F7 en claro / #09090B en oscuro con gradientes radiales muy sutiles.
+ * Fondo minimalista dinámico estilo Apple / Liquid Glass:
+ * mallas orgánicas suaves en movimiento lento + anillos geométricos sutiles
+ * visibles a través de las superficies translúcidas.
  */
 export function AuroraBackground({
   className,
@@ -18,12 +19,25 @@ export function AuroraBackground({
       )}
       {...props}
     >
-      {showRadialGradient && (
-        <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
-          <div className="apple-bubble-glow apple-bubble-glow--top" />
-          <div className="apple-bubble-glow apple-bubble-glow--bottom" />
-        </div>
-      )}
+      <div className="apple-bg-stage pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
+        {/* Retícula de puntos minimalista muy sutil */}
+        <div className="apple-bg-dots" />
+
+        {/* Orbes orgánicos en movimiento lento */}
+        <div className="apple-bg-orb apple-bg-orb--1" />
+        <div className="apple-bg-orb apple-bg-orb--2" />
+        <div className="apple-bg-orb apple-bg-orb--3" />
+        <div className="apple-bg-orb apple-bg-orb--4" />
+
+        {/* Anillos arquitectónicos minimalistas con rotación lenta */}
+        {showRadialGradient && (
+          <>
+            <div className="apple-bg-ring apple-bg-ring--outer" />
+            <div className="apple-bg-ring apple-bg-ring--inner" />
+          </>
+        )}
+      </div>
+
       <div className="relative z-10 flex min-h-screen w-full flex-1 flex-col">{children}</div>
     </div>
   )

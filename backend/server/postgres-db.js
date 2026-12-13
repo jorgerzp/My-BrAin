@@ -263,22 +263,53 @@ async function seedAdmin(client) {
 
 async function seedDemo(client) {
   const demoHash = '$2b$10$dqOXfuCrffSRTb7QI6ww0uc0pJVDDeLgvDPMY96ZcmIztz5loRQuC'
-  const res = await client.query('SELECT id FROM usuarios WHERE username = $1', ['demo'])
+  const res = await client.query('SELECT id, cuenta_id FROM usuarios WHERE username = $1', ['demo'])
   let demoId
+  let demoCuentaId
+
   if (res.rows.length === 0) {
+    const existingCuenta = await client.query(
+      'SELECT id FROM cuentas WHERE nombre = $1 ORDER BY id ASC LIMIT 1',
+      ['Cuenta Demo']
+    )
+    if (existingCuenta.rows.length > 0) {
+      demoCuentaId = existingCuenta.rows[0].id
+    } else {
+      const createdCuenta = await client.query(
+        'INSERT INTO cuentas (nombre) VALUES ($1) RETURNING id',
+        ['Cuenta Demo']
+      )
+      demoCuentaId = createdCuenta.rows[0].id
+    }
+
     const insertRes = await client.query(
-      'INSERT INTO usuarios (username, nombre, email, password) VALUES ($1, $2, $3, $4) RETURNING id',
-      ['demo', 'Demo', 'demo@mybrain.com', demoHash]
+      'INSERT INTO usuarios (username, nombre, email, password, cuenta_id) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+      ['demo', 'Demo', 'demo@mybrain.com', demoHash, demoCuentaId]
     )
     demoId = insertRes.rows[0].id
-    console.log('[PostgreSQL] ✅ Usuario demo creado con éxito (ID:', demoId, ')')
+    console.log('[PostgreSQL] ✅ Usuario demo creado con éxito (ID:', demoId, ', Cuenta:', demoCuentaId, ')')
   } else {
     demoId = res.rows[0].id
-    await client.query('UPDATE usuarios SET password = $1 WHERE id = $2', [demoHash, demoId])
+    demoCuentaId = res.rows[0].cuenta_id
+    if (!demoCuentaId) {
+      const createdCuenta = await client.query(
+        'INSERT INTO cuentas (nombre) VALUES ($1) RETURNING id',
+        ['Cuenta Demo']
+      )
+      demoCuentaId = createdCuenta.rows[0].id
+    }
+    await client.query('UPDATE usuarios SET password = $1, cuenta_id = $2 WHERE id = $3', [
+      demoHash,
+      demoCuentaId,
+      demoId,
+    ])
   }
 
-  // Verificar si demo ya tiene movimientos
-  const movCheck = await client.query('SELECT count(*) FROM movimientos_financieros WHERE usuario_id = $1', [demoId])
+  // Verificar si demo ya tiene movimientos en su cuenta demo
+  const movCheck = await client.query(
+    'SELECT count(*) FROM movimientos_financieros WHERE cuenta_id = $1',
+    [demoCuentaId]
+  )
   if (parseInt(movCheck.rows[0].count, 10) === 0) {
     const now = new Date()
     const y = now.getFullYear()
@@ -288,8 +319,17 @@ async function seedDemo(client) {
     const pm = String(prevD.getMonth() + 1).padStart(2, '0')
 
     await client.query(
-      'INSERT INTO huchas_ahorro (usuario_id, nombre, objetivo, saldo, orden) VALUES ($1, $2, $3, $4, $5), ($1, $6, $7, $8, $9), ($1, $10, $11, $12, $13)',
-      [demoId, 'Vacaciones de Verano', 1500, 650, 1, 'Fondo de Emergencia', 3000, 1800, 2, 'Nuevo Portátil', 1200, 400, 3]
+      `INSERT INTO huchas_ahorro (cuenta_id, usuario_id, actualizado_por_id, nombre, objetivo, saldo, orden)
+       VALUES ($1, $2, $2, $3, $4, $5, $6),
+              ($1, $2, $2, $7, $8, $9, $10),
+              ($1, $2, $2, $11, $12, $13, $14)`,
+      [
+        demoCuentaId,
+        demoId,
+        'Vacaciones de Verano', 1500, 650, 1,
+        'Fondo de Emergencia', 3000, 1800, 2,
+        'Nuevo Portátil', 1200, 400, 3,
+      ]
     )
 
     const movs = [
@@ -314,8 +354,8 @@ async function seedDemo(client) {
 
     for (const mov of movs) {
       await client.query(
-        'INSERT INTO movimientos_financieros (usuario_id, tipo, monto, categoria, descripcion, fecha) VALUES ($1, $2, $3, $4, $5, $6)',
-        [demoId, ...mov]
+        'INSERT INTO movimientos_financieros (cuenta_id, usuario_id, actualizado_por_id, tipo, monto, categoria, descripcion, fecha) VALUES ($1, $2, $2, $3, $4, $5, $6, $7)',
+        [demoCuentaId, demoId, ...mov]
       )
     }
 
@@ -355,10 +395,10 @@ async function seedDemo(client) {
 
     for (const meal of weeklyMeals) {
       await client.query(
-        `INSERT INTO comidas_menu (usuario_id, fecha, momento, plato, notas) 
-         VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (usuario_id, fecha, momento) DO UPDATE SET plato = EXCLUDED.plato, notas = EXCLUDED.notas`,
-        [demoId, addDaysIso(monday, meal.offset), meal.momento, meal.plato, meal.notas]
+        `INSERT INTO comidas_menu (cuenta_id, usuario_id, actualizado_por_id, fecha, momento, plato, notas)
+         VALUES ($1, $2, $2, $3, $4, $5, $6)
+         ON CONFLICT (cuenta_id, fecha, momento) DO UPDATE SET plato = EXCLUDED.plato, notas = EXCLUDED.notas`,
+        [demoCuentaId, demoId, addDaysIso(monday, meal.offset), meal.momento, meal.plato, meal.notas]
       )
     }
 
@@ -373,7 +413,12 @@ async function seedDemo(client) {
       ['Lentejas pardinas cocidas', 'Mercadona'],
     ]
     for (const d of itemsDespensa) {
-      await client.query('INSERT INTO despensa (usuario_id, item, origen) VALUES ($1, $2, $3)', [demoId, d[0], d[1]])
+      await client.query('INSERT INTO despensa (cuenta_id, usuario_id, item, origen) VALUES ($1, $2, $3, $4)', [
+        demoCuentaId,
+        demoId,
+        d[0],
+        d[1],
+      ])
     }
 
     const itemsLista = [
@@ -386,7 +431,10 @@ async function seedDemo(client) {
       ['Pan de masa madre 100% espelta', 1, 0],
     ]
     for (const l of itemsLista) {
-      await client.query('INSERT INTO lista_compra (usuario_id, item, cantidad, comprado) VALUES ($1, $2, $3, $4)', [demoId, l[0], l[1], l[2]])
+      await client.query(
+        'INSERT INTO lista_compra (cuenta_id, usuario_id, actualizado_por_id, item, cantidad, comprado) VALUES ($1, $2, $2, $3, $4, $5)',
+        [demoCuentaId, demoId, l[0], l[1], l[2]]
+      )
     }
 
     const evs = [
@@ -395,8 +443,19 @@ async function seedDemo(client) {
       ['Sesión de entrenamiento en gimnasio', addDaysIso(now, 5), 'Rutina de fuerza y core'],
     ]
     for (const ev of evs) {
-      await client.query('INSERT INTO eventos (usuario_id, titulo, fecha_evento, descripcion) VALUES ($1, $2, $3, $4)', [demoId, ev[0], ev[1], ev[2]])
+      await client.query(
+        'INSERT INTO eventos (cuenta_id, usuario_id, titulo, fecha_evento, descripcion) VALUES ($1, $2, $3, $4, $5)',
+        [demoCuentaId, demoId, ev[0], ev[1], ev[2]]
+      )
     }
+
+    await client.query(
+      `INSERT INTO historial_cambios (cuenta_id, usuario_id, usuario_nombre, accion, entidad, detalle)
+       VALUES ($1, $2, 'Demo', 'crear', 'movimiento', 'Añadió gasto de 135.40 € (Alimentación) — Supermercado Mercadona'),
+              ($1, $2, 'Demo', 'generar', 'menu', 'Planificó el menú semanal de ejemplo'),
+              ($1, $2, 'Demo', 'crear', 'hucha', 'Creó la hucha "Vacaciones de Verano" (meta 1500.00 €)')`,
+      [demoCuentaId, demoId]
+    )
   }
 }
 
@@ -480,10 +539,11 @@ export async function inicializarBaseDeDatos() {
     await client.query(INDEXES)
     // Vincular cuenta común de Jorge & Neme y asegurar cuentas de usuarios
     await ensureSharedAccounts(client)
-    // Solo sembrar cuentas por defecto si se solicita explícitamente
+    // Mantener siempre la cuenta demo aislada para portfolio
+    await seedDemo(client)
+    // Solo sembrar admin por defecto si se solicita explícitamente
     if (process.env.SEED_DEMO_USERS === 'true') {
       await seedAdmin(client)
-      await seedDemo(client)
     }
     console.log('✅ Conexión exitosa a Neon PostgreSQL y esquema validado correctamente.')
   } catch (err) {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import AILoader from '@/components/ui/ai-loader'
+import { AuroraBackground } from '@/components/ui/aurora-background'
 
 export default function Login() {
   const { login, register } = useAuth()
@@ -78,7 +79,7 @@ export default function Login() {
   }
 
   return (
-    <div className="login-page apple-bubble-canvas">
+    <AuroraBackground showRadialGradient className="login-page">
       {loading && <AILoader text={mode === 'login' ? 'Entrando' : 'Registrando'} isExiting={isExiting} />}
       <div className="login-card apple-bubble-card animate-fade-in">
         <div className="login-brand-wrap">
@@ -213,6 +214,7 @@ export default function Login() {
         .login-card {
           width: 100%;
           max-width: 410px;
+          margin: auto;
           padding: 32px;
           border-radius: 28px;
         }
@@ -410,6 +412,6 @@ export default function Login() {
           font-size: 0.95rem;
         }
       `}</style>
-    </div>
+    </AuroraBackground>
   )
 }

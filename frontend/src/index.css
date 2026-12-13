@@ -146,52 +146,213 @@ body {
 .apple-bubble-canvas {
   background-color: #F5F5F7;
   color: var(--color-text);
-  background-image:
-    radial-gradient(ellipse 70% 55% at 14% 8%, rgba(0, 113, 227, 0.065), transparent 60%),
-    radial-gradient(ellipse 65% 50% at 88% 84%, rgba(99, 102, 241, 0.05), transparent 62%),
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.85), transparent 70%);
 }
 
 @media (prefers-color-scheme: dark) {
   .apple-bubble-canvas {
     background-color: #09090B;
-    background-image:
-      radial-gradient(ellipse 70% 55% at 14% 8%, rgba(59, 130, 246, 0.12), transparent 60%),
-      radial-gradient(ellipse 65% 50% at 88% 84%, rgba(168, 85, 247, 0.09), transparent 62%),
-      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.04), transparent 70%);
   }
 }
 
-.apple-bubble-glow {
+/* Escenario animado minimalista */
+.apple-bg-stage {
+  z-index: 0;
+}
+
+.apple-bg-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(24, 24, 27, 0.065) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 30%, transparent 95%);
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 30%, transparent 95%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .apple-bg-dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  }
+}
+
+.apple-bg-orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(72px);
-  opacity: 0.6;
+  filter: blur(76px);
+  will-change: transform;
 }
-.apple-bubble-glow--top {
+
+.apple-bg-orb--1 {
   top: -12%;
   left: -6%;
+  width: 52vw;
+  height: 52vw;
+  max-width: 700px;
+  max-height: 700px;
+  background: radial-gradient(circle, rgba(120, 174, 255, 0.42) 0%, rgba(164, 198, 255, 0.16) 55%, transparent 78%);
+  animation: appleOrbDrift1 22s ease-in-out infinite;
+}
+
+.apple-bg-orb--2 {
+  top: 12%;
+  right: -10%;
+  width: 48vw;
+  height: 48vw;
+  max-width: 660px;
+  max-height: 660px;
+  background: radial-gradient(circle, rgba(244, 194, 146, 0.44) 0%, rgba(255, 224, 190, 0.18) 55%, transparent 78%);
+  animation: appleOrbDrift2 26s ease-in-out infinite;
+}
+
+.apple-bg-orb--3 {
+  bottom: -16%;
+  left: 14%;
   width: 46vw;
   height: 46vw;
   max-width: 640px;
   max-height: 640px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(224, 236, 255, 0.35) 55%, transparent 75%);
+  background: radial-gradient(circle, rgba(138, 212, 192, 0.36) 0%, rgba(178, 232, 218, 0.14) 55%, transparent 78%);
+  animation: appleOrbDrift3 20s ease-in-out infinite;
 }
-.apple-bubble-glow--bottom {
-  bottom: -14%;
-  right: -6%;
-  width: 48vw;
-  height: 48vw;
-  max-width: 680px;
-  max-height: 680px;
-  background: radial-gradient(circle, rgba(226, 232, 255, 0.45) 0%, rgba(244, 244, 245, 0.25) 55%, transparent 75%);
+
+.apple-bg-orb--4 {
+  bottom: -10%;
+  right: 12%;
+  width: 42vw;
+  height: 42vw;
+  max-width: 580px;
+  max-height: 580px;
+  background: radial-gradient(circle, rgba(204, 178, 246, 0.34) 0%, rgba(226, 210, 255, 0.12) 55%, transparent 78%);
+  animation: appleOrbDrift4 24s ease-in-out infinite;
 }
+
 @media (prefers-color-scheme: dark) {
-  .apple-bubble-glow--top {
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.16) 0%, transparent 72%);
+  .apple-bg-orb--1 {
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.28) 0%, rgba(37, 99, 235, 0.1) 55%, transparent 78%);
   }
-  .apple-bubble-glow--bottom {
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 72%);
+  .apple-bg-orb--2 {
+    background: radial-gradient(circle, rgba(234, 150, 82, 0.2) 0%, rgba(180, 100, 45, 0.08) 55%, transparent 78%);
+  }
+  .apple-bg-orb--3 {
+    background: radial-gradient(circle, rgba(45, 212, 191, 0.2) 0%, rgba(20, 184, 166, 0.08) 55%, transparent 78%);
+  }
+  .apple-bg-orb--4 {
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.22) 0%, rgba(126, 34, 206, 0.08) 55%, transparent 78%);
+  }
+}
+
+.apple-bg-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid rgba(24, 24, 27, 0.045);
+  pointer-events: none;
+}
+
+.apple-bg-ring--outer {
+  top: 50%;
+  left: 55%;
+  width: min(86vw, 980px);
+  height: min(86vw, 980px);
+  border-style: dashed;
+  border-color: rgba(24, 24, 27, 0.055);
+  animation: appleRingSpin 95s linear infinite;
+}
+
+.apple-bg-ring--inner {
+  top: 50%;
+  left: 55%;
+  width: min(58vw, 660px);
+  height: min(58vw, 660px);
+  border-color: rgba(24, 24, 27, 0.05);
+  box-shadow: 0 0 60px rgba(255, 255, 255, 0.35) inset;
+  animation: appleRingSpinReverse 70s linear infinite;
+}
+
+@media (prefers-color-scheme: dark) {
+  .apple-bg-ring {
+    border-color: rgba(255, 255, 255, 0.055);
+  }
+  .apple-bg-ring--outer {
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+  .apple-bg-ring--inner {
+    border-color: rgba(255, 255, 255, 0.055);
+    box-shadow: 0 0 60px rgba(255, 255, 255, 0.03) inset;
+  }
+}
+
+@keyframes appleOrbDrift1 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(8vw, 6vh, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-4vw, 11vh, 0) scale(0.95);
+  }
+}
+
+@keyframes appleOrbDrift2 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(-9vw, 8vh, 0) scale(1.06);
+  }
+  75% {
+    transform: translate3d(-4vw, -6vh, 0) scale(0.94);
+  }
+}
+
+@keyframes appleOrbDrift3 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  35% {
+    transform: translate3d(10vw, -9vh, 0) scale(1.07);
+  }
+  70% {
+    transform: translate3d(-6vw, -4vh, 0) scale(0.96);
+  }
+}
+
+@keyframes appleOrbDrift4 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  45% {
+    transform: translate3d(-8vw, -10vh, 0) scale(1.1);
+  }
+  80% {
+    transform: translate3d(5vw, -3vh, 0) scale(0.96);
+  }
+}
+
+@keyframes appleRingSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes appleRingSpinReverse {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-bg-orb,
+  .apple-bg-ring {
+    animation: none !important;
+  }
+  .apple-bg-ring {
+    transform: translate(-50%, -50%);
   }
 }
 

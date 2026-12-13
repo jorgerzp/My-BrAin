@@ -5,6 +5,7 @@ import DashboardLayout from '../components/DashboardLayout'
 import { readJsonResponse } from '../utils/readJsonResponse'
 import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO } from '../constants/categoriasGasto.js'
 import { AppSelectCollapsible } from '@/components/ui/app-select-collapsible'
+import { FinIconIngresos, FinIconGastos, FinIconAhorro, FinIconBalance } from '../components/SidebarIcons'
 
 const TIPOS_MOVIMIENTO = [
   { value: 'gasto', label: 'Gasto' },
@@ -243,28 +244,36 @@ export default function Finanzas() {
 
         <section className="stats-grid animate-fade-in">
           <div className="stat-card apple-bubble-card apple-bubble-card-interactive">
-            <div className="stat-icon">📈</div>
+            <div className="stat-icon" aria-hidden>
+              <FinIconIngresos />
+            </div>
             <div className="stat-info">
               <p className="stat-label">Ingresos del mes</p>
               <p className="stat-value">{loading ? '…' : fmt(resumen.ingresos)}</p>
             </div>
           </div>
           <div className="stat-card apple-bubble-card apple-bubble-card-interactive">
-            <div className="stat-icon">📉</div>
+            <div className="stat-icon" aria-hidden>
+              <FinIconGastos />
+            </div>
             <div className="stat-info">
               <p className="stat-label">Gastos del mes</p>
               <p className="stat-value">{loading ? '…' : fmt(resumen.gastos)}</p>
             </div>
           </div>
           <div className="stat-card apple-bubble-card apple-bubble-card-interactive">
-            <div className="stat-icon">🏺</div>
+            <div className="stat-icon" aria-hidden>
+              <FinIconAhorro />
+            </div>
             <div className="stat-info">
               <p className="stat-label">Ahorro en huchas (mes)</p>
               <p className="stat-value">{loading ? '…' : fmt(resumen.ahorro_aportado ?? 0)}</p>
             </div>
           </div>
           <div className="stat-card apple-bubble-card apple-bubble-card-interactive">
-            <div className="stat-icon">⚖️</div>
+            <div className="stat-icon" aria-hidden>
+              <FinIconBalance />
+            </div>
             <div className="stat-info">
               <p className="stat-label">Balance</p>
               <p className={`stat-value ${resumen.balance >= 0 ? 'text-pos' : 'text-neg'}`}>
@@ -540,6 +549,19 @@ export default function Finanzas() {
             display: flex;
             gap: 14px;
             align-items: flex-start;
+          }
+          .stat-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+          }
+          .fin-squircle-svg {
+            display: block;
+            width: 42px;
+            height: 42px;
           }
           .stat-label {
             font-size: 0.75rem;
