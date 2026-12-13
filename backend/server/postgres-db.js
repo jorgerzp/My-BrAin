@@ -18,6 +18,12 @@ export const SCHEMA = `
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
+CREATE TABLE IF NOT EXISTS cuentas (
+  id SERIAL PRIMARY KEY,
+  nombre VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS usuarios (
   id SERIAL PRIMARY KEY,
   username VARCHAR(100) NOT NULL UNIQUE,
@@ -25,23 +31,29 @@ CREATE TABLE IF NOT EXISTS usuarios (
   email VARCHAR(255) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
   avatar TEXT,
+  cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE SET NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS huchas_ahorro (
   id SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE,
+  usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+  actualizado_por_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
   nombre VARCHAR(255) NOT NULL,
   objetivo DOUBLE PRECISION,
   saldo DOUBLE PRECISION NOT NULL DEFAULT 0,
   orden INTEGER NOT NULL DEFAULT 0,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS movimientos_financieros (
   id SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE,
+  usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+  actualizado_por_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
   tipo VARCHAR(50) NOT NULL,
   monto DOUBLE PRECISION NOT NULL,
   categoria VARCHAR(100),
@@ -54,27 +66,33 @@ CREATE TABLE IF NOT EXISTS movimientos_financieros (
 
 CREATE TABLE IF NOT EXISTS comidas_menu (
   id SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE,
+  usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+  actualizado_por_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
   fecha VARCHAR(50) NOT NULL,
   momento VARCHAR(50) NOT NULL,
   plato VARCHAR(255) NOT NULL,
   notas TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT uq_comidas_menu_user_fecha_momento UNIQUE (usuario_id, fecha, momento)
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS lista_compra (
   id SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE,
+  usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+  actualizado_por_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
   item VARCHAR(255) NOT NULL,
   cantidad INTEGER NOT NULL DEFAULT 1,
   comprado INTEGER NOT NULL DEFAULT 0,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS despensa (
   id SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE,
+  usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
   item VARCHAR(255) NOT NULL,
   origen VARCHAR(255),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -82,7 +100,8 @@ CREATE TABLE IF NOT EXISTS despensa (
 
 CREATE TABLE IF NOT EXISTS eventos (
   id SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE,
+  usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
   titulo VARCHAR(255) NOT NULL,
   fecha_evento VARCHAR(50) NOT NULL,
   descripcion TEXT,
@@ -91,7 +110,8 @@ CREATE TABLE IF NOT EXISTS eventos (
 
 CREATE TABLE IF NOT EXISTS conexiones_bancarias (
   id SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE,
+  usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
   requisition_id VARCHAR(255) NOT NULL UNIQUE,
   reference VARCHAR(255) NOT NULL UNIQUE,
   institution_id VARCHAR(255) NOT NULL,
@@ -101,10 +121,23 @@ CREATE TABLE IF NOT EXISTS conexiones_bancarias (
 
 CREATE TABLE IF NOT EXISTS cuentas_bancarias (
   id SERIAL PRIMARY KEY,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE,
+  usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
   requisition_id VARCHAR(255) NOT NULL REFERENCES conexiones_bancarias(requisition_id) ON DELETE CASCADE,
   account_id VARCHAR(255) NOT NULL UNIQUE,
   banco_nombre VARCHAR(255),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS historial_cambios (
+  id SERIAL PRIMARY KEY,
+  cuenta_id INTEGER NOT NULL REFERENCES cuentas(id) ON DELETE CASCADE,
+  usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+  usuario_nombre VARCHAR(255) NOT NULL,
+  accion VARCHAR(50) NOT NULL,
+  entidad VARCHAR(80) NOT NULL,
+  entidad_id INTEGER,
+  detalle TEXT NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -116,16 +149,63 @@ CREATE TABLE IF NOT EXISTS "session" (
 );
 `;
 
+export const MIGRATIONS = `
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE SET NULL;
+
+ALTER TABLE huchas_ahorro ADD COLUMN IF NOT EXISTS cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE;
+ALTER TABLE huchas_ahorro ADD COLUMN IF NOT EXISTS actualizado_por_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL;
+ALTER TABLE huchas_ahorro ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE huchas_ahorro ALTER COLUMN usuario_id DROP NOT NULL;
+
+ALTER TABLE movimientos_financieros ADD COLUMN IF NOT EXISTS cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE;
+ALTER TABLE movimientos_financieros ADD COLUMN IF NOT EXISTS actualizado_por_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL;
+ALTER TABLE movimientos_financieros ALTER COLUMN usuario_id DROP NOT NULL;
+
+ALTER TABLE comidas_menu ADD COLUMN IF NOT EXISTS cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE;
+ALTER TABLE comidas_menu ADD COLUMN IF NOT EXISTS actualizado_por_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL;
+ALTER TABLE comidas_menu ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE comidas_menu ALTER COLUMN usuario_id DROP NOT NULL;
+ALTER TABLE comidas_menu DROP CONSTRAINT IF EXISTS uq_comidas_menu_user_fecha_momento;
+
+ALTER TABLE lista_compra ADD COLUMN IF NOT EXISTS cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE;
+ALTER TABLE lista_compra ADD COLUMN IF NOT EXISTS actualizado_por_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL;
+ALTER TABLE lista_compra ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE lista_compra ALTER COLUMN usuario_id DROP NOT NULL;
+
+ALTER TABLE despensa ADD COLUMN IF NOT EXISTS cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE;
+ALTER TABLE despensa ALTER COLUMN usuario_id DROP NOT NULL;
+
+ALTER TABLE eventos ADD COLUMN IF NOT EXISTS cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE;
+ALTER TABLE eventos ALTER COLUMN usuario_id DROP NOT NULL;
+
+ALTER TABLE conexiones_bancarias ADD COLUMN IF NOT EXISTS cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE;
+ALTER TABLE conexiones_bancarias ALTER COLUMN usuario_id DROP NOT NULL;
+
+ALTER TABLE cuentas_bancarias ADD COLUMN IF NOT EXISTS cuenta_id INTEGER REFERENCES cuentas(id) ON DELETE CASCADE;
+ALTER TABLE cuentas_bancarias ALTER COLUMN usuario_id DROP NOT NULL;
+`;
+
 export const INDEXES = `
+CREATE INDEX IF NOT EXISTS idx_usuarios_cuenta ON usuarios(cuenta_id);
 CREATE INDEX IF NOT EXISTS idx_huchas_usuario ON huchas_ahorro(usuario_id);
+CREATE INDEX IF NOT EXISTS idx_huchas_cuenta ON huchas_ahorro(cuenta_id);
 CREATE INDEX IF NOT EXISTS idx_mov_user_fecha ON movimientos_financieros(usuario_id, fecha);
+CREATE INDEX IF NOT EXISTS idx_mov_cuenta_fecha ON movimientos_financieros(cuenta_id, fecha);
 CREATE INDEX IF NOT EXISTS idx_mov_hucha ON movimientos_financieros(hucha_id);
 CREATE INDEX IF NOT EXISTS idx_comidas_user_fecha ON comidas_menu(usuario_id, fecha);
+CREATE INDEX IF NOT EXISTS idx_comidas_cuenta_fecha ON comidas_menu(cuenta_id, fecha);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_comidas_menu_cuenta_fecha_momento ON comidas_menu(cuenta_id, fecha, momento);
 CREATE INDEX IF NOT EXISTS idx_lista_user ON lista_compra(usuario_id);
+CREATE INDEX IF NOT EXISTS idx_lista_cuenta ON lista_compra(cuenta_id);
 CREATE INDEX IF NOT EXISTS idx_despensa_user ON despensa(usuario_id);
+CREATE INDEX IF NOT EXISTS idx_despensa_cuenta ON despensa(cuenta_id);
 CREATE INDEX IF NOT EXISTS idx_eventos_user_fecha ON eventos(usuario_id, fecha_evento);
+CREATE INDEX IF NOT EXISTS idx_eventos_cuenta_fecha ON eventos(cuenta_id, fecha_evento);
 CREATE INDEX IF NOT EXISTS idx_conexiones_usuario ON conexiones_bancarias(usuario_id);
+CREATE INDEX IF NOT EXISTS idx_conexiones_cuenta ON conexiones_bancarias(cuenta_id);
 CREATE INDEX IF NOT EXISTS idx_cuentas_usuario ON cuentas_bancarias(usuario_id);
+CREATE INDEX IF NOT EXISTS idx_cuentas_cuenta ON cuentas_bancarias(cuenta_id);
+CREATE INDEX IF NOT EXISTS idx_historial_cuenta_fecha ON historial_cambios(cuenta_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON "session" ("expire");
 `;
 
@@ -320,12 +400,68 @@ async function seedDemo(client) {
   }
 }
 
+async function ensureSharedAccounts(client) {
+  // Asegurar que jorge y neme comparten la misma cuenta común
+  const parejaRes = await client.query(
+    `SELECT id, username, nombre, cuenta_id FROM usuarios WHERE LOWER(username) IN ('jorge', 'neme') ORDER BY id ASC`
+  )
+  if (parejaRes.rows.length > 0) {
+    let sharedCuentaId = parejaRes.rows.find((u) => u.cuenta_id != null)?.cuenta_id ?? null
+    if (!sharedCuentaId) {
+      const existingShared = await client.query(
+        `SELECT id FROM cuentas WHERE nombre = $1 ORDER BY id ASC LIMIT 1`,
+        ['Jorge & Neme']
+      )
+      if (existingShared.rows.length > 0) {
+        sharedCuentaId = existingShared.rows[0].id
+      } else {
+        const created = await client.query(
+          `INSERT INTO cuentas (nombre) VALUES ($1) RETURNING id`,
+          ['Jorge & Neme']
+        )
+        sharedCuentaId = created.rows[0].id
+      }
+    }
+    await client.query(
+      `UPDATE usuarios SET cuenta_id = $1 WHERE LOWER(username) IN ('jorge', 'neme') AND (cuenta_id IS DISTINCT FROM $1)`,
+      [sharedCuentaId]
+    )
+  }
+
+  // Asegurar cuenta propia para cualquier otro usuario que aún no tenga cuenta_id
+  const orphans = await client.query(`SELECT id, nombre, username FROM usuarios WHERE cuenta_id IS NULL ORDER BY id ASC`)
+  for (const u of orphans.rows) {
+    const created = await client.query(
+      `INSERT INTO cuentas (nombre) VALUES ($1) RETURNING id`,
+      [`Cuenta de ${u.nombre || u.username}`]
+    )
+    await client.query(`UPDATE usuarios SET cuenta_id = $1 WHERE id = $2`, [created.rows[0].id, u.id])
+  }
+
+  // Rellenar cuenta_id en filas existentes que aún no lo tengan
+  const tablas = [
+    'huchas_ahorro',
+    'movimientos_financieros',
+    'comidas_menu',
+    'lista_compra',
+    'despensa',
+    'eventos',
+    'conexiones_bancarias',
+    'cuentas_bancarias',
+  ]
+  for (const tbl of tablas) {
+    await client.query(
+      `UPDATE ${tbl} t SET cuenta_id = u.cuenta_id FROM usuarios u WHERE t.cuenta_id IS NULL AND t.usuario_id = u.id AND u.cuenta_id IS NOT NULL`
+    )
+  }
+}
+
 /**
  * Inicializa la base de datos PostgreSQL en Neon:
  * 1. Establece conexión mediante pool con SSL habilitado.
- * 2. Ejecuta el DDL (CREATE TABLE IF NOT EXISTS) para finanzas, alimentación, vida, banca y autenticación.
+ * 2. Ejecuta el DDL (CREATE TABLE IF NOT EXISTS) y migraciones de cuenta común.
  * 3. Crea índices para optimización de consultas.
- * 4. Inserta el usuario administrador inicial si no existe.
+ * 4. Vincula la cuenta común de Jorge y Neme.
  */
 export async function inicializarBaseDeDatos() {
   if (!process.env.DATABASE_URL) {
@@ -338,12 +474,17 @@ export async function inicializarBaseDeDatos() {
   try {
     // Ejecutar creación del esquema (tablas de finanzas, alimentación, vida, etc.)
     await client.query(SCHEMA)
+    // Migraciones idempotentes para añadir cuenta_id y columnas de autoría
+    await client.query(MIGRATIONS)
     // Crear índices
     await client.query(INDEXES)
-    // Seed del usuario administrador por defecto
-    await seedAdmin(client)
-    // Seed del usuario demo por defecto
-    await seedDemo(client)
+    // Vincular cuenta común de Jorge & Neme y asegurar cuentas de usuarios
+    await ensureSharedAccounts(client)
+    // Solo sembrar cuentas por defecto si se solicita explícitamente
+    if (process.env.SEED_DEMO_USERS === 'true') {
+      await seedAdmin(client)
+      await seedDemo(client)
+    }
     console.log('✅ Conexión exitosa a Neon PostgreSQL y esquema validado correctamente.')
   } catch (err) {
     console.error('❌ Error al inicializar PostgreSQL en Neon:', err)

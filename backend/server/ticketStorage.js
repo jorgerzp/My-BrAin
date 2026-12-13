@@ -47,7 +47,7 @@ function mergeManifest(dir, patch) {
 /**
  * Crea la carpeta del ticket y guarda la imagen + manifest inicial.
  */
-export function initTicketFolder(userId, ticketId, imageBuffer, mimetype, originalname) {
+export function initTicketFolder(userId, ticketId, imageBuffer, mimetype, originalname, actor = null) {
   const dir = ticketSessionDir(userId, ticketId)
   mkdirSync(dir, { recursive: true })
   const ext = extFromMime(mimetype)
@@ -58,6 +58,9 @@ export function initTicketFolder(userId, ticketId, imageBuffer, mimetype, origin
       {
         ticketId,
         userId,
+        creadoPor: actor
+          ? { id: actor.id, username: actor.username, nombre: actor.nombre }
+          : null,
         creadoEn: new Date().toISOString(),
         archivoOriginal: originalname ?? null,
         mime: mimetype ?? null,
@@ -113,7 +116,11 @@ export function writeTicketConfirmadoEnBd(userId, ticketId, payload) {
     JSON.stringify({ ...payload, confirmadoEn: new Date().toISOString() }, null, 2),
     'utf8'
   )
-  mergeManifest(dir, { estado: 'confirmado_bd', confirmadoEn: new Date().toISOString() })
+  mergeManifest(dir, {
+    estado: 'confirmado_bd',
+    confirmadoEn: new Date().toISOString(),
+    confirmadoPor: payload?.confirmadoPor ?? null,
+  })
   return true
 }
 
@@ -150,6 +157,8 @@ export function listSavedTicketsForUser(userId) {
       carpetaRelativa: ticketRelativePathFromServer(uid, ticketId),
       estado: manifest.estado ?? null,
       creadoEn: manifest.creadoEn ?? null,
+      creadoPor: manifest.creadoPor ?? null,
+      confirmadoPor: manifest.confirmadoPor ?? null,
       archivoOriginal: manifest.archivoOriginal ?? null,
       entidad: structured?.entidad ?? null,
       total: structured?.total != null ? Number(structured.total) : null,
@@ -229,10 +238,14 @@ export function getTicketDetailForUser(userId, ticketId) {
     textoOcrTruncado: ocrTruncado,
     fechaGasto,
     fechaSubidaWeb: manifest.creadoEn ?? null,
+    creadoPor: manifest.creadoPor ?? null,
+    confirmadoPor: manifest.confirmadoPor ?? confirmadoEnBd?.confirmadoPor ?? null,
     fechaAnadidoFinanzas: confirmadoEnBd?.confirmadoEn ?? null,
     manifest: {
       estado: manifest.estado ?? null,
       creadoEn: manifest.creadoEn ?? null,
+      creadoPor: manifest.creadoPor ?? null,
+      confirmadoPor: manifest.confirmadoPor ?? null,
       archivoOriginal: manifest.archivoOriginal ?? null,
       ocrGuardadoEn: manifest.ocrGuardadoEn ?? null,
       confirmadoEn: manifest.confirmadoEn ?? null,
