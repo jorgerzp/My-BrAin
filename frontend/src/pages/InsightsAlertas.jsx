@@ -155,7 +155,7 @@ export default function InsightsAlertas() {
         </div>
 
         {error && (
-          <div className="ins-alert glass animate-fade-in" role="alert">
+          <div className="ins-alert apple-bubble-card animate-fade-in" role="alert">
             <span className="ins-alert-icon" aria-hidden>
               !
             </span>
@@ -187,20 +187,20 @@ export default function InsightsAlertas() {
         {payload && !showSkeleton && (
           <>
             <section className="ins-kpi-strip animate-fade-in">
-              <article className="ins-kpi glass-strong">
+              <article className="ins-kpi apple-bubble-card apple-bubble-card-interactive">
                 <span className="ins-kpi-label">Mes en curso</span>
                 <p className="ins-kpi-mes">{etiquetaMes(payload.mesActual)}</p>
                 <p className="ins-kpi-total">{fmt(payload.totalGastosActual)}</p>
                 <span className="ins-kpi-hint">Total gastos registrados</span>
               </article>
-              <article className="ins-kpi glass-strong">
+              <article className="ins-kpi apple-bubble-card apple-bubble-card-interactive">
                 <span className="ins-kpi-label">Mes anterior</span>
                 <p className="ins-kpi-mes">{etiquetaMes(payload.mesAnterior)}</p>
                 <p className="ins-kpi-total ins-kpi-total--muted">{fmt(payload.totalGastosAnterior)}</p>
                 <span className="ins-kpi-hint">Misma lógica de categorías</span>
               </article>
               {varTotal && (
-                <article className={`ins-kpi ins-kpi--delta glass-strong ins-delta--${varTotal.tone}`}>
+                <article className={`ins-kpi ins-kpi--delta apple-bubble-card apple-bubble-card-interactive ins-delta--${varTotal.tone}`}>
                   <span className="ins-kpi-label">Tendencia</span>
                   <p className="ins-delta-label">Gasto total</p>
                   <p className="ins-delta-val">{varTotal.label}</p>
@@ -210,7 +210,7 @@ export default function InsightsAlertas() {
             </section>
 
             {sinGastos && (
-              <section className="ins-empty glass animate-fade-in">
+              <section className="ins-empty apple-bubble-card animate-fade-in">
                 <p className="ins-empty-title">Aún no hay gastos en estos meses</p>
                 <p className="ins-empty-text">
                   Cuando registres movimientos en Finanzas, aquí verás la comparativa y podrás generar insights con IA.
@@ -225,7 +225,7 @@ export default function InsightsAlertas() {
               <section className="ins-insights animate-fade-in" aria-label="Lecturas generadas">
                 <h2 className="ins-section-title">Lecturas del mes</h2>
                 <div className="ins-cards">
-                  <article className="ins-card ins-card--ok glass">
+                  <article className="ins-card ins-card--ok apple-bubble-card">
                     <div className="ins-card-head">
                       <span className="ins-card-icon" aria-hidden>
                         ✦
@@ -234,7 +234,7 @@ export default function InsightsAlertas() {
                     </div>
                     <p className="ins-card-body">{insights.positivo || '—'}</p>
                   </article>
-                  <article className="ins-card ins-card--warn glass">
+                  <article className="ins-card ins-card--warn apple-bubble-card">
                     <div className="ins-card-head">
                       <span className="ins-card-icon" aria-hidden>
                         ⚠
@@ -243,7 +243,7 @@ export default function InsightsAlertas() {
                     </div>
                     <p className="ins-card-body">{insights.alerta || '—'}</p>
                   </article>
-                  <article className="ins-card ins-card--tip glass">
+                  <article className="ins-card ins-card--tip apple-bubble-card">
                     <div className="ins-card-head">
                       <span className="ins-card-icon" aria-hidden>
                         💡
@@ -264,7 +264,7 @@ export default function InsightsAlertas() {
             )}
 
             {!sinGastos && filasCat.length > 0 && (
-              <section className="ins-chart glass-strong animate-fade-in">
+              <section className="ins-chart apple-bubble-card animate-fade-in">
                 <div className="ins-chart-head">
                   <h2 className="ins-section-title">Comparativa por categoría</h2>
                   <div className="ins-legend">
@@ -329,7 +329,7 @@ export default function InsightsAlertas() {
         )}
 
         {!payload && !showSkeleton && !loading && (
-          <section className="ins-empty glass animate-fade-in">
+          <section className="ins-empty apple-bubble-card animate-fade-in">
             <p className="ins-empty-title">No hay datos que mostrar</p>
             <p className="ins-empty-text">
               Comprueba que el backend esté en marcha y que exista <code>GROQ_API_KEY</code> para esta ruta, o revisa el
@@ -493,13 +493,13 @@ export default function InsightsAlertas() {
           .ins-kpi-strip {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 16px;
+            gap: 20px;
             margin-bottom: 28px;
             max-width: 1100px;
           }
           .ins-kpi {
             padding: 20px 22px;
-            border-radius: 18px;
+            border-radius: 24px;
           }
           .ins-kpi-label {
             font-size: 0.7rem;
@@ -592,11 +592,11 @@ export default function InsightsAlertas() {
           .ins-cards {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 16px;
+            gap: 20px;
           }
           .ins-card {
-            padding: 18px 20px 20px;
-            border-radius: 18px;
+            padding: 20px 22px;
+            border-radius: 24px;
             min-height: 140px;
             display: flex;
             flex-direction: column;
@@ -624,7 +624,7 @@ export default function InsightsAlertas() {
             color: var(--color-danger);
           }
           .ins-card--tip .ins-card-tag {
-            color: #7c3aed;
+            color: var(--color-accent-light);
           }
           .ins-card-body {
             margin: 0;
@@ -641,8 +641,8 @@ export default function InsightsAlertas() {
             line-height: 1.5;
           }
           .ins-chart {
-            padding: 22px 24px 26px;
-            border-radius: 20px;
+            padding: 24px;
+            border-radius: 24px;
             max-width: 900px;
           }
           .ins-chart-head {
@@ -721,8 +721,8 @@ export default function InsightsAlertas() {
             color: var(--color-success);
           }
           .ins-mini-badge--new {
-            background: rgba(0, 113, 227, 0.1);
-            color: var(--color-accent);
+            background: rgba(196, 131, 59, 0.14);
+            color: var(--color-accent-light);
           }
           .ins-bar-tracks {
             display: flex;
@@ -749,8 +749,8 @@ export default function InsightsAlertas() {
           .ins-bar-fill {
             display: block;
             height: 100%;
-            border-radius: 6px;
-            background: linear-gradient(90deg, #1d1d1f, #424245);
+            border-radius: 9999px;
+            background: linear-gradient(90deg, var(--apple-black), var(--apple-blue));
             min-width: 2px;
             transition: width 0.35s ease;
           }

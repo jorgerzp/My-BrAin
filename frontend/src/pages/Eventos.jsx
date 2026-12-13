@@ -201,7 +201,7 @@ export default function Eventos() {
           </p>
         )}
 
-        <section className="ev-section glass animate-fade-in">
+        <section className="ev-section apple-bubble-card animate-fade-in">
           <h2 className="section-title">Eventos próximos</h2>
           <p className="muted ev-intro">Solo se muestran eventos con fecha de hoy en adelante.</p>
 
@@ -240,7 +240,7 @@ export default function Eventos() {
           ) : (
             <ul className="ev-list">
               {eventos.map((ev) => (
-                <li key={ev.id} className="ev-card">
+                <li key={ev.id} className="ev-card apple-bubble-card-interactive">
                   <div>
                     <p className="ev-card-title">{ev.titulo}</p>
                     <p className="ev-card-date">
@@ -252,6 +252,9 @@ export default function Eventos() {
                       })}
                     </p>
                     {ev.descripcion && <p className="muted ev-card-desc">{ev.descripcion}</p>}
+                    {ev.creado_por_nombre && (
+                      <p className="muted ev-card-author">Añadido por {ev.creado_por_nombre}</p>
+                    )}
                   </div>
                   <button type="button" className="btn-del-ev" onClick={() => eliminarEvento(ev.id)}>
                     Eliminar
@@ -262,7 +265,7 @@ export default function Eventos() {
           )}
         </section>
 
-        <section className="ev-section glass animate-fade-in">
+        <section className="ev-section apple-bubble-card animate-fade-in">
           <h2 className="section-title">Objetivos de ahorro (huchas)</h2>
           <p className="muted ev-intro">
             Define un nombre y, si quieres, la meta en euros. Usa «Registrar ahorro» en cada hucha: el importe queda en la
@@ -297,9 +300,19 @@ export default function Eventos() {
                 const pct = meta && meta > 0 ? Math.min(100, Math.round((saldo / meta) * 100)) : null
                 const draft = getAportDraft(h.id)
                 return (
-                  <li key={h.id} className="ev-hucha-card">
+                  <li key={h.id} className="ev-hucha-card apple-bubble-card-interactive">
                     <div className="ev-hucha-top">
-                      <span className="ev-hucha-name">{h.nombre}</span>
+                      <div>
+                        <span className="ev-hucha-name">{h.nombre}</span>
+                        {h.creado_por_nombre && (
+                          <p className="muted ev-card-author">
+                            Creada por {h.creado_por_nombre}
+                            {h.actualizado_por_nombre && h.actualizado_por_nombre !== h.creado_por_nombre
+                              ? ` · Último cambio: ${h.actualizado_por_nombre}`
+                              : ''}
+                          </p>
+                        )}
+                      </div>
                       <button type="button" className="btn-del-ev" onClick={() => eliminarHucha(h.id)}>
                         Eliminar
                       </button>
@@ -372,8 +385,8 @@ export default function Eventos() {
           }
           .ev-section {
             padding: 24px;
-            border-radius: 16px;
-            margin-bottom: 22px;
+            border-radius: 24px;
+            margin-bottom: 24px;
             width: 100%;
             max-width: 720px;
             box-sizing: border-box;
@@ -429,12 +442,13 @@ export default function Eventos() {
             justify-content: space-between;
             align-items: flex-start;
             gap: 12px;
-            padding: 16px;
-            border-radius: 14px;
+            padding: 16px 18px;
+            border-radius: 18px;
             border: 1px solid var(--color-border);
-            background: rgba(0, 0, 0, 0.035);
+            background: var(--color-bg-card);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 10px rgba(0, 0, 0, 0.03);
           }
-          .ev-card-title { font-weight: 700; margin: 0 0 6px; font-size: 1rem; }
+          .ev-card-title { font-weight: 700; margin: 0 0 6px; font-size: 1rem; letter-spacing: -0.01em; }
           .ev-card-date {
             margin: 0;
             font-size: 0.88rem;
@@ -442,13 +456,14 @@ export default function Eventos() {
             text-transform: capitalize;
           }
           .ev-card-desc { margin: 8px 0 0; font-size: 0.88rem; }
+          .ev-card-author { margin: 4px 0 0; font-size: 0.78rem; font-weight: 600; }
           .btn-del-ev {
             background: transparent;
             border: 1px solid var(--color-border);
             color: var(--color-danger);
             font-size: 0.8rem;
-            padding: 8px 12px;
-            border-radius: 10px;
+            padding: 7px 14px;
+            border-radius: 9999px;
             cursor: pointer;
             flex-shrink: 0;
             font-family: var(--font-main);
@@ -463,13 +478,14 @@ export default function Eventos() {
             margin: 0;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
           }
           .ev-hucha-card {
-            padding: 16px;
-            border-radius: 14px;
+            padding: 18px;
+            border-radius: 20px;
             border: 1px solid var(--color-border);
             background: var(--color-bg-card);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 12px rgba(0, 0, 0, 0.03);
           }
           .ev-hucha-top {
             display: flex;
@@ -533,8 +549,8 @@ export default function Eventos() {
           }
           .ev-hucha-fill {
             height: 100%;
-            border-radius: 6px;
-            background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+            border-radius: 9999px;
+            background: linear-gradient(90deg, var(--apple-black), var(--apple-blue));
             transition: width 0.4s ease;
           }
           .muted { color: var(--color-text-muted); }

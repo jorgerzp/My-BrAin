@@ -234,9 +234,9 @@ export function translateSql(sql) {
     }
   }
 
-  // Traducir strftime a SUBSTRING
-  translated = translated.replace(/strftime\('%Y',\s*fecha\)/gi, 'SUBSTRING(fecha, 1, 4)');
-  translated = translated.replace(/strftime\('%m',\s*fecha\)/gi, 'SUBSTRING(fecha, 6, 2)');
+  // Traducir strftime a SUBSTRING (acepta columnas con o sin alias de tabla, ej. fecha o m.fecha)
+  translated = translated.replace(/strftime\('%Y',\s*([a-zA-Z0-9_.]+)\)/gi, 'SUBSTRING($1, 1, 4)');
+  translated = translated.replace(/strftime\('%m',\s*([a-zA-Z0-9_.]+)\)/gi, 'SUBSTRING($1, 6, 2)');
 
   // Traducir ? a $1, $2, $3...
   let pgSql = '';

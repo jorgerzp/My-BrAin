@@ -78,8 +78,8 @@ export default function MiAsistente() {
           </p>
         )}
 
-        <section className="flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-black/[0.06] bg-white/80 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
-          <header className="shrink-0 border-b border-black/[0.05] px-4 py-3 text-center">
+        <section className="apple-bubble-card flex w-full max-w-xl flex-col overflow-hidden rounded-[24px]">
+          <header className="shrink-0 border-b border-black/[0.06] dark:border-white/[0.08] px-5 py-3.5 text-center">
             <p className="text-[0.65rem] font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
               Mi Asistente
             </p>
@@ -88,16 +88,16 @@ export default function MiAsistente() {
             </h1>
           </header>
 
-          <div className="custom-scrollbar min-h-[200px] max-h-[min(42vh,380px)] flex-1 overflow-y-auto px-3 py-4 sm:px-4">
+          <div className="custom-scrollbar min-h-[200px] max-h-[min(42vh,380px)] flex-1 overflow-y-auto px-4 py-4 sm:px-5">
             {messages.length === 0 && !loading && (
-              <ul className="mb-3 flex flex-col gap-1.5">
+              <ul className="mb-3 flex flex-col gap-2">
                 {SUGGESTIONS.map((q) => (
                   <li key={q}>
                     <button
                       type="button"
                       onClick={() => sendMessage(q)}
                       disabled={!userId || loading || aiOk === false}
-                      className="w-full rounded-xl border border-black/[0.06] bg-white/60 px-3 py-2 text-left text-xs text-[var(--color-text)] transition hover:bg-white hover:shadow-sm disabled:opacity-50"
+                      className="w-full rounded-2xl border border-black/[0.05] dark:border-white/[0.08] bg-white/75 dark:bg-white/[0.06] px-3.5 py-2.5 text-left text-xs text-[var(--color-text)] shadow-sm transition hover:bg-white dark:hover:bg-white/[0.1] disabled:opacity-50"
                     >
                       {q}
                     </button>
@@ -113,10 +113,10 @@ export default function MiAsistente() {
                   className={`flex w-full ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[92%] rounded-2xl px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words ${
+                    className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words ${
                       m.role === 'user'
-                        ? 'bg-[var(--apple-black)] text-white'
-                        : 'border border-black/[0.06] bg-white/90 text-[var(--color-text)]'
+                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-sm'
+                        : 'border border-black/[0.05] dark:border-white/[0.08] bg-white/85 dark:bg-zinc-800/75 text-[var(--color-text)]'
                     }`}
                   >
                     {m.content}
@@ -125,7 +125,7 @@ export default function MiAsistente() {
               ))}
               {loading && (
                 <div className="flex justify-start">
-                  <div className="flex items-center gap-2 rounded-2xl border border-black/[0.06] bg-white/90 px-3 py-2 text-xs text-[var(--color-text-muted)]">
+                  <div className="flex items-center gap-2 rounded-2xl border border-black/[0.05] dark:border-white/[0.08] bg-white/85 dark:bg-zinc-800/75 px-3.5 py-2 text-xs text-[var(--color-text-muted)]">
                     <span className="inline-flex gap-0.5" aria-hidden>
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:0ms]" />
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:120ms]" />
@@ -139,7 +139,7 @@ export default function MiAsistente() {
             </div>
           </div>
 
-          <footer className="shrink-0 border-t border-black/[0.05] bg-white/50 p-2.5 backdrop-blur-sm sm:p-3">
+          <footer className="shrink-0 border-t border-black/[0.06] dark:border-white/[0.08] bg-white/50 dark:bg-zinc-900/50 p-3 backdrop-blur-md">
             <PromptBox
               onSend={sendMessage}
               disabled={!userId || aiOk === false}

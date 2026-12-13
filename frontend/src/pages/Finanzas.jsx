@@ -5,7 +5,6 @@ import DashboardLayout from '../components/DashboardLayout'
 import { readJsonResponse } from '../utils/readJsonResponse'
 import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO } from '../constants/categoriasGasto.js'
 import { AppSelectCollapsible } from '@/components/ui/app-select-collapsible'
-import BankConnect from '../components/BankConnect'
 
 const TIPOS_MOVIMIENTO = [
   { value: 'gasto', label: 'Gasto' },
@@ -208,10 +207,12 @@ export default function Finanzas() {
           <h1 className="dash-greeting">
             Finanzas — <span className="gradient-text">control mensual</span>
           </h1>
-          <p className="dash-sub">Ingresos y gastos vinculados a tu cuenta.</p>
+          <p className="dash-sub">
+            Ingresos y gastos de vuestra cuenta común{user?.cuenta_nombre ? ` (${user.cuenta_nombre})` : ''}.
+          </p>
         </header>
 
-        <div className="fin-toolbar glass animate-fade-in">
+        <div className="fin-toolbar apple-bubble-card animate-fade-in">
           <label>
             Mes{' '}
             <select value={month} onChange={(e) => setMonth(Number(e.target.value))}>
@@ -234,10 +235,6 @@ export default function Finanzas() {
           </label>
         </div>
 
-        <div className="mb-6 animate-fade-in">
-          <BankConnect userId={userId} onSyncSuccess={load} />
-        </div>
-
         {error && (
           <p className="fin-error" role="alert">
             {error}
@@ -245,28 +242,28 @@ export default function Finanzas() {
         )}
 
         <section className="stats-grid animate-fade-in">
-          <div className="stat-card glass">
+          <div className="stat-card apple-bubble-card apple-bubble-card-interactive">
             <div className="stat-icon">📈</div>
             <div className="stat-info">
               <p className="stat-label">Ingresos del mes</p>
               <p className="stat-value">{loading ? '…' : fmt(resumen.ingresos)}</p>
             </div>
           </div>
-          <div className="stat-card glass">
+          <div className="stat-card apple-bubble-card apple-bubble-card-interactive">
             <div className="stat-icon">📉</div>
             <div className="stat-info">
               <p className="stat-label">Gastos del mes</p>
               <p className="stat-value">{loading ? '…' : fmt(resumen.gastos)}</p>
             </div>
           </div>
-          <div className="stat-card glass">
+          <div className="stat-card apple-bubble-card apple-bubble-card-interactive">
             <div className="stat-icon">🏺</div>
             <div className="stat-info">
               <p className="stat-label">Ahorro en huchas (mes)</p>
               <p className="stat-value">{loading ? '…' : fmt(resumen.ahorro_aportado ?? 0)}</p>
             </div>
           </div>
-          <div className="stat-card glass">
+          <div className="stat-card apple-bubble-card apple-bubble-card-interactive">
             <div className="stat-icon">⚖️</div>
             <div className="stat-info">
               <p className="stat-label">Balance</p>
@@ -277,7 +274,7 @@ export default function Finanzas() {
           </div>
         </section>
 
-        <section className="fin-chart glass animate-fade-in">
+        <section className="fin-chart apple-bubble-card animate-fade-in">
           <h2 className="section-title">Resumen visual</h2>
           <div className="fin-bars">
             <div>
@@ -295,7 +292,7 @@ export default function Finanzas() {
           </div>
         </section>
 
-        <section className="fin-form-section glass animate-fade-in">
+        <section className="fin-form-section apple-bubble-card animate-fade-in">
           <h2 className="section-title">Registrar movimiento</h2>
           <form className="fin-form" onSubmit={handleSubmit}>
             <AppSelectCollapsible
@@ -352,7 +349,7 @@ export default function Finanzas() {
           </p>
         </section>
 
-        <section className="fin-table-wrap glass animate-fade-in">
+        <section className="fin-table-wrap apple-bubble-card animate-fade-in">
           <h2 className="section-title">Movimientos del mes</h2>
           {loading ? (
             <p className="muted">Cargando…</p>
@@ -367,6 +364,7 @@ export default function Finanzas() {
                   <th>Importe</th>
                   <th>Categoría</th>
                   <th>Descripción</th>
+                  <th>Autor</th>
                   <th />
                 </tr>
               </thead>
@@ -391,6 +389,9 @@ export default function Finanzas() {
                     <td>{m.categoria || '—'}</td>
                     <td>{m.descripcion || '—'}</td>
                     <td>
+                      <span className="apple-bubble-tag">{m.creado_por_nombre || '—'}</span>
+                    </td>
+                    <td>
                       <button type="button" className="btn-del" onClick={() => eliminar(m.id)}>
                         Eliminar
                       </button>
@@ -402,7 +403,7 @@ export default function Finanzas() {
           )}
         </section>
 
-        <section className="fin-cat-section glass animate-fade-in">
+        <section className="fin-cat-section apple-bubble-card animate-fade-in">
           <div className="fin-cat-head">
             <div>
               <h2 className="section-title">Gastos por categoría</h2>
@@ -476,6 +477,7 @@ export default function Finanzas() {
                             <th>Fecha</th>
                             <th>Importe</th>
                             <th>Descripción</th>
+                            <th>Autor</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -484,6 +486,7 @@ export default function Finanzas() {
                               <td title={String(ln.fecha || '').slice(0, 10)}>{fmtFechaMovimiento(ln.fecha)}</td>
                               <td className="text-neg">{fmt(ln.monto)}</td>
                               <td>{ln.descripcion || '—'}</td>
+                              <td>{ln.creado_por_nombre || '—'}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -497,16 +500,6 @@ export default function Finanzas() {
         )}
 
         <style>{`
-          .dashboard-main section.glass {
-            background: rgba(255, 252, 248, 0.82);
-            backdrop-filter: saturate(140%) blur(18px);
-            -webkit-backdrop-filter: saturate(140%) blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            box-shadow:
-              0 4px 6px rgba(45, 38, 32, 0.04),
-              0 16px 48px rgba(45, 38, 32, 0.1),
-              inset 0 1px 0 rgba(255, 255, 255, 0.85);
-          }
           .page-head { margin-bottom: 24px; }
           .dash-sub { color: var(--color-text-muted); font-size: 0.95rem; margin-top: 6px; }
           .fin-toolbar {
@@ -515,14 +508,14 @@ export default function Finanzas() {
             gap: 16px;
             padding: 16px 20px;
             margin-bottom: 20px;
-            border-radius: 16px;
+            border-radius: 24px;
             align-items: center;
           }
           .fin-toolbar select,
           .fin-toolbar input[type='number'] {
             margin-left: 8px;
             padding: 8px 12px;
-            border-radius: 10px;
+            border-radius: 12px;
             border: 1px solid var(--color-border);
             background: var(--color-bg-card);
             color: var(--color-text);
@@ -531,19 +524,19 @@ export default function Finanzas() {
           .fin-error {
             color: var(--color-danger);
             margin-bottom: 16px;
-            padding: 12px;
-            border-radius: 12px;
-            background: rgba(255, 107, 107, 0.1);
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: rgba(225, 29, 72, 0.08);
           }
           .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
+            gap: 20px;
             margin-bottom: 24px;
           }
           .stat-card {
             padding: 22px;
-            border-radius: 18px;
+            border-radius: 24px;
             display: flex;
             gap: 14px;
             align-items: flex-start;
@@ -553,33 +546,35 @@ export default function Finanzas() {
             color: var(--color-text-muted);
             text-transform: uppercase;
             letter-spacing: 0.06em;
+            font-weight: 600;
           }
           .stat-value {
-            font-size: 1.35rem;
+            font-size: 1.4rem;
             font-weight: 700;
+            letter-spacing: -0.025em;
             margin-top: 4px;
           }
           .text-pos { color: var(--color-success); }
           .text-neg { color: var(--color-danger); }
-          .fin-chart { padding: 26px; border-radius: 20px; margin-bottom: 24px; }
+          .fin-chart { padding: 24px; border-radius: 24px; margin-bottom: 24px; }
           .fin-bars { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
           .fin-bar-track {
-            height: 12px;
-            background: rgba(15, 23, 42, 0.06);
-            border-radius: 8px;
+            height: 10px;
+            background: rgba(113, 113, 122, 0.14);
+            border-radius: 9999px;
             overflow: hidden;
             margin-top: 6px;
           }
-          .fin-bar { height: 100%; border-radius: 8px; transition: width 0.4s ease; }
+          .fin-bar { height: 100%; border-radius: 9999px; transition: width 0.4s ease; }
           .fin-bar.ing {
-            background: linear-gradient(90deg, var(--color-success), var(--color-accent));
+            background: linear-gradient(90deg, var(--color-success), #34D399);
           }
           .fin-bar.gas {
             background: linear-gradient(90deg, var(--color-danger), var(--color-warning));
           }
           .fin-form-section {
-            padding: 26px;
-            border-radius: 20px;
+            padding: 24px;
+            border-radius: 24px;
             margin-bottom: 24px;
             overflow: visible;
             position: relative;
@@ -674,7 +669,7 @@ export default function Finanzas() {
             font-weight: 600;
             color: var(--color-accent-light);
           }
-          .fin-table-wrap { padding: 26px; border-radius: 20px; overflow-x: auto; }
+          .fin-table-wrap { padding: 24px; border-radius: 24px; overflow-x: auto; margin-bottom: 24px; }
           .fin-table {
             width: 100%;
             border-collapse: collapse;
@@ -684,30 +679,32 @@ export default function Finanzas() {
           .fin-table th,
           .fin-table td {
             text-align: left;
-            padding: 10px 12px;
+            padding: 11px 12px;
             border-bottom: 1px solid var(--color-border);
           }
           .btn-del {
             background: transparent;
             border: 1px solid var(--color-border);
             color: var(--color-danger);
-            padding: 6px 12px;
-            border-radius: 8px;
+            padding: 6px 14px;
+            border-radius: 9999px;
             cursor: pointer;
             font-size: 0.8rem;
+            font-weight: 500;
+            transition: background 0.15s ease, border-color 0.15s ease;
           }
-          .btn-del:hover { border-color: var(--color-danger); background: rgba(255,107,107,0.1); }
+          .btn-del:hover { border-color: var(--color-danger); background: rgba(225, 29, 72, 0.08); }
           .muted { color: var(--color-text-muted); }
           .dashboard-main .section-title {
             font-size: 1.12rem;
             font-weight: 700;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
             margin-bottom: 6px;
-            color: #1c1917;
+            color: var(--color-text);
           }
           .fin-cat-section {
-            padding: 24px 26px;
-            border-radius: 20px;
+            padding: 24px;
+            border-radius: 24px;
             margin-bottom: 32px;
           }
           .fin-cat-head {
@@ -722,16 +719,15 @@ export default function Finanzas() {
             font-size: 0.9rem;
             line-height: 1.6;
             max-width: 44rem;
-            color: rgba(45, 42, 38, 0.72);
+            color: var(--color-text-muted);
           }
           .fin-cat-open-btn {
             flex-shrink: 0;
             align-self: center;
-            padding: 12px 22px;
-            border-radius: 14px;
+            padding: 11px 22px;
+            border-radius: 9999px;
             font-weight: 600;
-            letter-spacing: 0.01em;
-            box-shadow: 0 4px 14px rgba(45, 90, 72, 0.22);
+            letter-spacing: -0.01em;
           }
           .fin-cat-overlay {
             position: fixed;

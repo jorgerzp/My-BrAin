@@ -356,7 +356,7 @@ export default function Alimentacion() {
           </p>
         )}
 
-        <section className="ali-toolbar glass animate-fade-in">
+        <section className="ali-toolbar apple-bubble-card animate-fade-in">
           <div className="ali-range">
             <label>
               Desde{' '}
@@ -456,7 +456,7 @@ export default function Alimentacion() {
           </div>
         </section>
 
-        <section className="ali-form-block glass animate-fade-in">
+        <section className="ali-form-block apple-bubble-card animate-fade-in">
           <h2 className="section-title">Añadir o editar una comida</h2>
           <form className="ali-form" onSubmit={guardarPlatoManual}>
             <input type="date" value={editForm.fecha} onChange={(e) => setEditForm({ ...editForm, fecha: e.target.value })} />
@@ -486,7 +486,7 @@ export default function Alimentacion() {
           </form>
         </section>
 
-        <section className="ali-week glass animate-fade-in">
+        <section className="ali-week apple-bubble-card animate-fade-in">
           <div className="ali-week-head">
             <h2 className="section-title">Menú por días</h2>
             <div className="ali-week-picker">
@@ -540,7 +540,7 @@ export default function Alimentacion() {
           ) : (
             <div className="ali-days">
               {diasEnRango.map((dia) => (
-                <div key={dia} className="ali-day-card">
+                <div key={dia} className="ali-day-card apple-bubble-card-interactive">
                   <h3>
                     {new Date(dia + 'T12:00:00').toLocaleDateString('es-ES', {
                       weekday: 'long',
@@ -559,6 +559,11 @@ export default function Alimentacion() {
                           <div className="ali-slot-body">
                             <p>{row.plato}</p>
                             {row.notas && <small className="muted">{row.notas}</small>}
+                            {(row.actualizado_por_nombre || row.creado_por_nombre) && (
+                              <small className="muted">
+                                Por {row.actualizado_por_nombre || row.creado_por_nombre}
+                              </small>
+                            )}
                             <button type="button" className="link-del" onClick={() => borrarMenu(row.id)}>
                               Quitar
                             </button>
@@ -812,10 +817,11 @@ export default function Alimentacion() {
             margin-top: 16px;
           }
           .ali-day-card {
-            padding: 16px;
-            border-radius: 14px;
+            padding: 18px;
+            border-radius: 20px;
             border: 1px solid var(--color-border);
-            background: rgba(0, 0, 0, 0.035);
+            background: var(--color-bg-card);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 16px rgba(0, 0, 0, 0.03);
           }
           .ali-day-card h3 {
             font-size: 0.95rem;

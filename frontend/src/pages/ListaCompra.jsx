@@ -140,7 +140,7 @@ export default function ListaCompra() {
           </p>
         )}
 
-        <section className="lc-from-menu glass animate-fade-in">
+        <section className="lc-from-menu apple-bubble-card animate-fade-in">
           <h2 className="lc-section-title">Menú e IA</h2>
           <p className="muted lc-hint">
             La lista de pendientes ya sigue el menú de esta semana al entrar aquí. Este botón <strong>vuelve a generar
@@ -158,7 +158,7 @@ export default function ListaCompra() {
           </button>
         </section>
 
-        <section className="lc-card glass animate-fade-in">
+        <section className="lc-card apple-bubble-card animate-fade-in">
           <form className="lc-add" onSubmit={addLista}>
             <input
               type="text"
@@ -190,7 +190,12 @@ export default function ListaCompra() {
                             checked={false}
                             onChange={() => toggleLista(it.id, it.comprado)}
                           />
-                          <span>{etiquetaItemLista(it)}</span>
+                          <span>
+                            {etiquetaItemLista(it)}
+                            {(it.actualizado_por_nombre || it.creado_por_nombre) && (
+                              <small className="lc-author"> · {it.actualizado_por_nombre || it.creado_por_nombre}</small>
+                            )}
+                          </span>
                         </label>
                         <button type="button" className="lc-del" onClick={() => delLista(it.id)} aria-label="Quitar">
                           ✕
@@ -212,7 +217,12 @@ export default function ListaCompra() {
                             checked
                             onChange={() => toggleLista(it.id, it.comprado)}
                           />
-                          <span>{etiquetaItemLista(it)}</span>
+                          <span>
+                            {etiquetaItemLista(it)}
+                            {(it.actualizado_por_nombre || it.creado_por_nombre) && (
+                              <small className="lc-author"> · {it.actualizado_por_nombre || it.creado_por_nombre}</small>
+                            )}
+                          </span>
                         </label>
                         <button type="button" className="lc-del" onClick={() => delLista(it.id)} aria-label="Quitar">
                           ✕
@@ -245,8 +255,8 @@ export default function ListaCompra() {
             font-size: 0.92rem;
           }
           .lc-from-menu {
-            padding: 20px 22px;
-            border-radius: 18px;
+            padding: 22px 24px;
+            border-radius: 24px;
             max-width: min(1100px, 100%);
             margin-bottom: 20px;
           }
@@ -262,8 +272,8 @@ export default function ListaCompra() {
             width: fit-content;
           }
           .lc-card {
-            padding: 28px;
-            border-radius: 18px;
+            padding: 26px;
+            border-radius: 24px;
             max-width: min(1200px, 100%);
             width: 100%;
             box-sizing: border-box;
@@ -287,11 +297,11 @@ export default function ListaCompra() {
           }
           .lc-muted { margin-top: 8px; }
           .lc-section-title {
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            color: var(--color-primary-light);
+            color: var(--color-text-muted);
             margin-bottom: 12px;
           }
           .lc-done-title {
@@ -344,6 +354,10 @@ export default function ListaCompra() {
           }
           .lc-del:hover {
             background: rgba(255, 107, 107, 0.12);
+          }
+          .lc-author {
+            font-size: 0.76rem;
+            color: var(--color-text-muted);
           }
           .muted { color: var(--color-text-muted); }
         `}</style>

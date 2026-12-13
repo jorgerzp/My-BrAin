@@ -1,34 +1,35 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { MENU_ICONS } from './SidebarIcons'
 
 const sections = [
   {
     title: 'PRINCIPAL',
-    items: [{ path: '/dashboard', icon: '🏠', label: 'Dashboard', end: true }],
+    items: [{ path: '/dashboard', iconKey: 'dashboard', label: 'Dashboard', end: true }],
   },
   {
     title: 'MIS MÓDULOS',
     items: [
-      { path: '/finanzas', icon: '💰', label: 'Finanzas' },
-      { path: '/eventos', icon: '🎯', label: 'Eventos & Huchas' },
-      { path: '/alimentacion', icon: '🍽️', label: 'Alimentación' },
+      { path: '/finanzas', iconKey: 'finanzas', label: 'Finanzas' },
+      { path: '/eventos', iconKey: 'eventos', label: 'Eventos & Huchas' },
+      { path: '/alimentacion', iconKey: 'alimentacion', label: 'Alimentación' },
     ],
   },
   {
     title: 'INTELIGENCIA ARTIFICIAL',
     items: [
-      { path: '/asistente', icon: '🤖', label: 'Mi Asistente (Chat)' },
-      { path: '/lista-compra', icon: '🛒', label: 'Lista de la compra' },
-      { path: '/insights', icon: '📊', label: 'Insights & Alertas' },
-      { path: '/mis-tickets', icon: '🧾', label: 'Mis tickets' },
+      { path: '/asistente', iconKey: 'asistente', label: 'Mi Asistente (Chat)' },
+      { path: '/lista-compra', iconKey: 'listaCompra', label: 'Lista de la compra' },
+      { path: '/insights', iconKey: 'insights', label: 'Insights & Alertas' },
+      { path: '/mis-tickets', iconKey: 'tickets', label: 'Mis tickets' },
     ],
   },
   {
     title: 'SISTEMA',
     items: [
-      { path: '/perfil', icon: '👤', label: 'Mi Perfil (Admin)' },
-      { action: 'logout', icon: '🚪', label: 'Cerrar Sesión' },
+      { path: '/perfil', iconKey: 'perfil', label: 'Mi Perfil' },
+      { action: 'logout', iconKey: 'logout', label: 'Cerrar Sesión' },
     ],
   },
 ]
@@ -84,16 +85,17 @@ export default function Sidebar() {
             <p className="sidebar-section-title">{section.title}</p>
             <ul className="sidebar-section-list">
               {section.items.map((item) => {
+                const IconComponent = MENU_ICONS[item.iconKey]
                 if (item.action === 'logout') {
                   return (
                     <li key="logout">
                       <button
                         type="button"
-                        className="sidebar-link sidebar-link-button"
+                        className="sidebar-link apple-bubble-pill sidebar-link-button"
                         onClick={handleLogout}
                       >
                         <span className="sidebar-link-icon" aria-hidden>
-                          {item.icon}
+                          {IconComponent && <IconComponent />}
                         </span>
                         <span className="sidebar-link-label">{item.label}</span>
                       </button>
@@ -105,11 +107,11 @@ export default function Sidebar() {
                     <NavLink
                       to={item.path}
                       end={item.end === true}
-                      className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
+                      className={({ isActive }) => `sidebar-link apple-bubble-pill${isActive ? ' active' : ''}`}
                       onClick={closeMobile}
                     >
                       <span className="sidebar-link-icon" aria-hidden>
-                        {item.icon}
+                        {IconComponent && <IconComponent />}
                       </span>
                       <span className="sidebar-link-label">{item.label}</span>
                     </NavLink>
@@ -127,7 +129,9 @@ export default function Sidebar() {
         </div>
         <div className="sidebar-user-meta">
           <p className="sidebar-user-name">{user?.nombre || 'Usuario'}</p>
-          <p className="sidebar-user-email">{user?.email || ''}</p>
+          <p className="sidebar-user-email">
+            {user?.cuenta_nombre ? `Cuenta: ${user.cuenta_nombre}` : user?.email || ''}
+          </p>
         </div>
       </div>
     </>
@@ -135,7 +139,7 @@ export default function Sidebar() {
 
   return (
     <>
-      <header className="mobile-top-bar glass" aria-label="Barra superior">
+      <header className="mobile-top-bar apple-bubble-card" aria-label="Barra superior">
         <button
           type="button"
           className="mobile-menu-btn"
@@ -161,7 +165,7 @@ export default function Sidebar() {
 
       <aside
         id="sidebar-drawer"
-        className={`sidebar glass${mobileOpen ? ' sidebar--open' : ''}`}
+        className={`sidebar apple-bubble-sidebar${mobileOpen ? ' sidebar--open' : ''}`}
         aria-hidden={undefined}
       >
         {navContent}

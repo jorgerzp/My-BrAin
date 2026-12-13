@@ -83,6 +83,7 @@ export default function Dashboard() {
   const [chartMonths, setChartMonths] = useState([])
   const [menuHoy, setMenuHoy] = useState({ comida: null, cena: null })
   const [eventosProximos, setEventosProximos] = useState([])
+  const [actividad, setActividad] = useState([])
 
   const load = useCallback(async () => {
     if (!userId) {
@@ -121,12 +122,13 @@ export default function Dashboard() {
         fetch(`/api/finanzas/resumen?userId=${userId}&year=${year}&month=${month}`).then((r) => r.json())
       )
 
-      const [rCur, rPrev, rWeek, rToday, rEv, ...chartJsons] = await Promise.all([
+      const [rCur, rPrev, rWeek, rToday, rEv, rAct, ...chartJsons] = await Promise.all([
         fetch(`/api/finanzas/resumen?${qsCur}`).then((r) => r.json()),
         fetch(`/api/finanzas/resumen?${qsPrev}`).then((r) => r.json()),
         fetch(`/api/alimentacion/menu?${qsWeek}`).then((r) => r.json()),
         fetch(`/api/alimentacion/menu?${qsToday}`).then((r) => r.json()),
         fetch(`/api/eventos?userId=${userId}`).then((r) => r.json()),
+        fetch(`/api/actividad?userId=${userId}&limit=10`).then((r) => r.json()),
         ...chartReq,
       ])
 
@@ -156,6 +158,7 @@ export default function Dashboard() {
       setMenuHoy({ comida, cena })
 
       setEventosProximos(Array.isArray(rEv.eventos) ? rEv.eventos : [])
+      setActividad(Array.isArray(rAct?.actividad) ? rAct.actividad : [])
 
       const maxGasto = Math.max(
         ...chartJsons.map((j) => Number(j.gastos ?? 0)),
@@ -238,6 +241,7 @@ export default function Dashboard() {
                 month: 'long',
                 day: 'numeric',
               })}
+              {user?.cuenta_nombre ? ` · Cuenta común: ${user.cuenta_nombre}` : ''}
             </p>
           </div>
         </header>
@@ -246,7 +250,7 @@ export default function Dashboard() {
           {stats.map((stat, i) => (
             <div
               key={stat.titulo}
-              className="stat-card glass animate-fade-in"
+              className="stat-card apple-bubble-card apple-bubble-card-interactive animate-fade-in"
               style={{ animationDelay: `${i * 0.1}s` }}
             >
               <div className="stat-icon">{stat.icono}</div>
@@ -271,7 +275,7 @@ export default function Dashboard() {
           <div className="action-under-stat">
             <button
               type="button"
-              className="action-card glass"
+              className="action-card apple-bubble-card apple-bubble-card-interactive"
               style={{ width: '100%' }}
               onClick={() => navigate('/finanzas', { state: { prefillTipo: 'ingreso' } })}
             >
@@ -282,7 +286,7 @@ export default function Dashboard() {
           <div className="action-under-stat">
             <button
               type="button"
-              className="action-card glass"
+              className="action-card apple-bubble-card apple-bubble-card-interactive"
               style={{ width: '100%' }}
               onClick={() => navigate('/finanzas', { state: { prefillTipo: 'gasto' } })}
             >
@@ -293,7 +297,7 @@ export default function Dashboard() {
           <div className="action-under-stat">
             <button
               type="button"
-              className="action-card glass"
+              className="action-card apple-bubble-card apple-bubble-card-interactive"
               style={{ width: '100%' }}
               onClick={() => navigate('/alimentacion', { state: { focusIa: true } })}
             >
@@ -304,7 +308,7 @@ export default function Dashboard() {
           <div className="action-under-stat">
             <button
               type="button"
-              className="action-card glass"
+              className="action-card apple-bubble-card apple-bubble-card-interactive"
               style={{ width: '100%' }}
               onClick={() => navigate('/lista-compra')}
             >
@@ -314,7 +318,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <section className="dash-events-cal glass animate-fade-in" style={{ animationDelay: '0.45s' }}>
+        <section className="dash-events-cal apple-bubble-card animate-fade-in" style={{ animationDelay: '0.45s' }}>
           <div className="dash-events-cal-head">
             <h2 className="section-title dash-events-title">📅 Próximos eventos</h2>
             <button type="button" className="dash-events-link" onClick={() => navigate('/eventos')}>
@@ -387,7 +391,7 @@ export default function Dashboard() {
         </section>
 
         <section className="panels-grid animate-fade-in" style={{ animationDelay: '0.5s' }}>
-          <div className="panel glass">
+          <div className="panel apple-bubble-card">
             <div className="panel-header">
               <h3>📊 Gastos por mes</h3>
               <span className="panel-badge">Live</span>
@@ -415,7 +419,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="panel glass">
+          <div className="panel apple-bubble-card">
             <div className="panel-header">
               <h3>🍽️ Menú de Hoy</h3>
               <span className="panel-badge">IA</span>
@@ -437,6 +441,37 @@ export default function Dashboard() {
             </div>
           </div>
         </section>
+
+        <section className="panel apple-bubble-card dash-activity-panel animate-fade-in" style={{ animationDelay: '0.55s' }}>
+          <div className="panel-header">
+            <h3>📝 Actividad reciente</h3>
+            <span className="panel-badge">{user?.cuenta_nombre || 'Común'}</span>
+          </div>
+          {loading ? (
+            <p className="muted">Cargando actividad…</p>
+          ) : actividad.length === 0 ? (
+            <p className="muted">Todavía no hay cambios registrados en esta cuenta.</p>
+          ) : (
+            <ul className="dash-activity-list">
+              {actividad.map((a) => (
+                <li key={a.id} className="dash-activity-item">
+                  <span className="apple-bubble-tag dash-activity-author">{a.usuario_nombre}</span>
+                  <span className="dash-activity-detail">{a.detalle}</span>
+                  <span className="dash-activity-time">
+                    {a.created_at
+                      ? new Date(a.created_at).toLocaleString('es-ES', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       
 
       <style>{`
@@ -457,21 +492,15 @@ export default function Dashboard() {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
           gap: 20px;
-          margin-bottom: 32px;
+          margin-bottom: 28px;
         }
         .stat-card {
-          padding: 24px;
-          border-radius: 16px;
+          padding: 22px 24px;
+          border-radius: 24px;
           display: flex;
           align-items: flex-start;
           gap: 16px;
-          transition: all 0.3s ease;
           cursor: default;
-        }
-        .stat-card:hover {
-          transform: translateY(-3px);
-          border-color: rgba(0, 0, 0, 0.1);
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
         }
         .stat-icon {
           font-size: 2rem;
@@ -481,84 +510,80 @@ export default function Dashboard() {
           flex: 1;
         }
         .stat-label {
-          font-size: 0.8rem;
+          font-size: 0.78rem;
           color: var(--color-text-muted);
-          font-weight: 500;
+          font-weight: 600;
           text-transform: uppercase;
-          letter-spacing: 0.5px;
+          letter-spacing: 0.04em;
         }
         .stat-value {
-          font-size: 1.5rem;
+          font-size: 1.55rem;
           font-weight: 700;
+          letter-spacing: -0.025em;
           margin-top: 4px;
         }
         .stat-change {
-          font-size: 0.78rem;
+          font-size: 0.75rem;
           font-weight: 600;
-          padding: 2px 8px;
-          border-radius: 6px;
+          padding: 3px 10px;
+          border-radius: 9999px;
           display: inline-block;
-          margin-top: 6px;
+          margin-top: 8px;
         }
         .stat-change.positive {
           color: var(--color-success);
-          background: rgba(0, 184, 148, 0.1);
+          background: rgba(22, 163, 74, 0.1);
         }
         .stat-change.negative {
           color: var(--color-danger);
-          background: rgba(255, 107, 107, 0.1);
+          background: rgba(225, 29, 72, 0.1);
         }
         .stat-change.neutral {
           color: var(--color-text-muted);
-          background: rgba(100, 116, 139, 0.12);
+          background: rgba(113, 113, 122, 0.12);
         }
 
         /* Quick Actions */
         .section-title {
           font-size: 1.1rem;
           font-weight: 600;
+          letter-spacing: -0.02em;
           margin-bottom: 16px;
           color: var(--color-text);
         }
         .actions-under-stats {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
-          gap: 14px;
-          margin-bottom: 32px;
+          gap: 16px;
+          margin-bottom: 28px;
         }
         .action-under-stat {
           width: 100%;
         }
         .action-card {
           padding: 20px;
-          border-radius: 14px;
+          border-radius: 24px;
           display: flex;
           flex-direction: column;
           align-items: center;
           gap: 10px;
           cursor: pointer;
-          transition: all 0.3s ease;
           font-family: var(--font-main);
           color: var(--color-text);
-        }
-        .action-card:hover {
-          transform: translateY(-3px);
-          border-color: rgba(0, 0, 0, 0.12);
-          box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
         }
         .action-icon {
           font-size: 1.6rem;
         }
         .action-label {
           font-size: 0.85rem;
-          font-weight: 500;
+          font-weight: 600;
         }
 
         /* Tarjeta calendario — próximo evento */
         .dash-events-cal {
-          padding: 22px 24px;
-          border-radius: 16px;
-          margin-bottom: 28px;
+          padding: 24px;
+          border-radius: 24px;
+          margin-bottom: 24px;
         }
         .dash-events-cal-head {
           display: flex;
@@ -574,7 +599,7 @@ export default function Dashboard() {
         .dash-events-link {
           background: none;
           border: none;
-          color: var(--color-accent-light);
+          color: var(--color-accent);
           font-family: var(--font-main);
           font-size: 0.88rem;
           font-weight: 600;
@@ -598,15 +623,20 @@ export default function Dashboard() {
           grid-row: 1 / span 2;
           width: 96px;
           min-height: 112px;
-          border-radius: 16px;
-          background: var(--color-primary);
-          color: white;
+          border-radius: 20px;
+          background: var(--apple-black);
+          color: #FFFFFF;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
           padding: 12px;
-          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+          box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.2);
+        }
+        @media (prefers-color-scheme: dark) {
+          .dash-cal-tile {
+            color: #09090B;
+          }
         }
         .dash-cal-month {
           font-size: 0.72rem;
@@ -737,11 +767,11 @@ export default function Dashboard() {
         .panels-grid {
           display: grid;
           grid-template-columns: 1fr 1fr;
-          gap: 20px;
+          gap: 24px;
         }
         .panel {
           padding: 24px;
-          border-radius: 16px;
+          border-radius: 24px;
         }
         .panel-header {
           display: flex;
@@ -752,16 +782,23 @@ export default function Dashboard() {
         .panel-header h3 {
           font-size: 1rem;
           font-weight: 600;
+          letter-spacing: -0.015em;
         }
         .panel-badge {
-          font-size: 0.7rem;
+          font-size: 0.68rem;
           font-weight: 700;
-          padding: 3px 10px;
-          border-radius: 20px;
-          background: var(--color-primary);
-          color: white;
+          padding: 4px 10px;
+          border-radius: 9999px;
+          background: rgba(0, 0, 0, 0.06);
+          color: var(--color-text);
+          border: 1px solid var(--color-border);
           text-transform: uppercase;
-          letter-spacing: 1px;
+          letter-spacing: 0.06em;
+        }
+        @media (prefers-color-scheme: dark) {
+          .panel-badge {
+            background: rgba(255, 255, 255, 0.1);
+          }
         }
         .panel-note {
           text-align: center;
@@ -782,8 +819,8 @@ export default function Dashboard() {
         .chart-bar {
           flex: 1;
           max-width: 50px;
-          background: rgba(0, 0, 0, 0.08);
-          border-radius: 8px 8px 0 0;
+          background: rgba(113, 113, 122, 0.16);
+          border-radius: 10px 10px 0 0;
           position: relative;
           transition: all 0.3s ease;
           display: flex;
@@ -792,10 +829,15 @@ export default function Dashboard() {
           min-height: 12px;
         }
         .chart-bar:hover {
-          background: rgba(0, 0, 0, 0.14);
+          background: rgba(113, 113, 122, 0.28);
         }
         .chart-bar.active {
-          background: linear-gradient(to top, var(--color-primary), var(--color-primary-light));
+          background: linear-gradient(to top, #18181B, #52525B);
+        }
+        @media (prefers-color-scheme: dark) {
+          .chart-bar.active {
+            background: linear-gradient(to top, #3B82F6, #60A5FA);
+          }
         }
         .chart-bar span {
           position: absolute;
@@ -822,6 +864,43 @@ export default function Dashboard() {
         .menu-divider {
           height: 1px;
           background: var(--color-border);
+        }
+        .dash-activity-panel {
+          margin-top: 24px;
+        }
+        .dash-activity-list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .dash-activity-item {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          gap: 8px 12px;
+          padding-bottom: 10px;
+          border-bottom: 1px solid var(--color-border);
+          font-size: 0.88rem;
+        }
+        .dash-activity-item:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+        .dash-activity-author {
+          flex-shrink: 0;
+        }
+        .dash-activity-detail {
+          flex: 1;
+          min-width: 180px;
+          color: var(--color-text);
+        }
+        .dash-activity-time {
+          font-size: 0.76rem;
+          color: var(--color-text-muted);
+          white-space: nowrap;
         }
 
         @media (max-width: 1024px) {

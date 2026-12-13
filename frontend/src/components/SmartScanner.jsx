@@ -154,7 +154,7 @@ export default function SmartScanner({ userId, onSaved }) {
       )}
 
       <div
-        className={`opaque-card scanner-drop ${dragOver ? 'scanner-drop-active' : ''} ${analyzing ? 'scanner-drop-busy' : ''}`}
+        className={`apple-bubble-card scanner-drop ${dragOver ? 'scanner-drop-active' : ''} ${analyzing ? 'scanner-drop-busy' : ''}`}
         onDragOver={(e) => {
           e.preventDefault()
           setDragOver(true)
@@ -199,7 +199,7 @@ export default function SmartScanner({ userId, onSaved }) {
       </div>
 
       {draft && (
-        <div className="opaque-card scanner-preview">
+        <div className="apple-bubble-card scanner-preview">
           <h3 className="scanner-preview-title">Vista previa</h3>
           <dl className="scanner-dl">
             <div>
@@ -280,16 +280,17 @@ export default function SmartScanner({ userId, onSaved }) {
           margin-bottom: 28px;
         }
         .scanner-section-title {
-          font-family: 'Poppins', var(--font-main);
+          font-family: var(--font-main);
           font-size: 1.2rem;
           font-weight: 600;
-          color: #4a453e;
+          letter-spacing: -0.02em;
+          color: var(--color-text);
           margin-bottom: 6px;
         }
         .scanner-section-lead {
-          font-family: 'Lato', var(--font-main);
+          font-family: var(--font-main);
           font-size: 0.92rem;
-          color: #6b665f;
+          color: var(--color-text-muted);
           line-height: 1.5;
           max-width: 40rem;
           margin-bottom: 16px;
@@ -386,7 +387,7 @@ export default function SmartScanner({ userId, onSaved }) {
           margin-bottom: 16px;
         }
         .scanner-browse-btn {
-          background: #4a453e !important;
+          background: var(--apple-black) !important;
         }
         .scanner-browse-btn:hover:not(:disabled) {
           filter: brightness(1.08);

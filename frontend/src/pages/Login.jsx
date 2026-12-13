@@ -78,9 +78,9 @@ export default function Login() {
   }
 
   return (
-    <div className="login-page">
+    <div className="login-page apple-bubble-canvas">
       {loading && <AILoader text={mode === 'login' ? 'Entrando' : 'Registrando'} isExiting={isExiting} />}
-      <div className="login-card glass-strong animate-fade-in">
+      <div className="login-card apple-bubble-card animate-fade-in">
         <div className="login-brand-wrap">
           <img
             src="/logo-mybrain.png"
@@ -209,14 +209,12 @@ export default function Login() {
           align-items: center;
           justify-content: center;
           padding: 24px;
-          background: radial-gradient(ellipse at top, rgba(0, 0, 0, 0.05), transparent 55%),
-            linear-gradient(180deg, #fafafa 0%, var(--color-bg-dark) 50%);
         }
         .login-card {
           width: 100%;
-          max-width: 400px;
+          max-width: 410px;
           padding: 32px;
-          border-radius: 20px;
+          border-radius: 28px;
         }
         .login-brand-wrap {
           display: flex;
@@ -304,18 +302,18 @@ export default function Login() {
         .login-demo-card {
           margin-top: 22px;
           padding: 16px 18px;
-          border-radius: 16px;
-          background: rgba(99, 102, 241, 0.05);
-          border: 1px solid rgba(99, 102, 241, 0.2);
-          box-shadow: 0 4px 18px -2px rgba(99, 102, 241, 0.08);
+          border-radius: 20px;
+          background: rgba(0, 113, 227, 0.05);
+          border: 1px solid rgba(0, 113, 227, 0.16);
+          box-shadow: 0 4px 18px -2px rgba(0, 113, 227, 0.08);
           display: flex;
           flex-direction: column;
           gap: 10px;
           transition: all 0.2s ease;
         }
         .login-demo-card:hover {
-          border-color: rgba(99, 102, 241, 0.35);
-          background: rgba(99, 102, 241, 0.07);
+          border-color: rgba(0, 113, 227, 0.3);
+          background: rgba(0, 113, 227, 0.08);
         }
         .login-demo-header {
           display: flex;
@@ -329,7 +327,7 @@ export default function Login() {
           font-size: 0.7rem;
           font-weight: 700;
           letter-spacing: 0.06em;
-          color: #4f46e5;
+          color: var(--apple-blue);
           text-transform: uppercase;
         }
         .login-demo-tag {
@@ -354,20 +352,20 @@ export default function Login() {
           justify-content: center;
           gap: 6px;
           padding: 8px 10px;
-          border-radius: 10px;
-          background: rgba(255, 255, 255, 0.9);
-          border: 1px dashed rgba(99, 102, 241, 0.35);
+          border-radius: 12px;
+          background: var(--color-bg-card);
+          border: 1px dashed rgba(0, 113, 227, 0.3);
           font-size: 0.8rem;
           color: var(--color-text);
           cursor: pointer;
           transition: all 0.15s ease;
         }
         .login-demo-pill:hover {
-          background: #ffffff;
-          border-color: #6366f1;
+          background: var(--color-bg-card-hover);
+          border-color: var(--apple-blue);
           border-style: solid;
           transform: translateY(-1px);
-          box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15);
+          box-shadow: 0 2px 8px rgba(0, 113, 227, 0.15);
         }
         .demo-pill-label {
           color: var(--color-text-muted);
@@ -376,7 +374,7 @@ export default function Login() {
         .demo-pill-val {
           font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
           font-weight: 700;
-          color: #4f46e5;
+          color: var(--apple-blue);
         }
         .login-demo-btn {
           width: 100%;
@@ -385,21 +383,21 @@ export default function Login() {
           justify-content: center;
           gap: 8px;
           padding: 10px 14px;
-          border-radius: 12px;
+          border-radius: 9999px;
           border: none;
-          background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+          background: var(--apple-blue);
           color: #ffffff;
           font-family: var(--font-main);
           font-size: 0.84rem;
           font-weight: 600;
           cursor: pointer;
-          box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+          box-shadow: 0 4px 14px rgba(0, 113, 227, 0.25);
           transition: all 0.2s ease;
         }
         .login-demo-btn:hover:not(:disabled) {
-          filter: brightness(1.08);
+          background: var(--apple-blue-hover);
           transform: translateY(-1px);
-          box-shadow: 0 6px 18px rgba(79, 70, 229, 0.38);
+          box-shadow: 0 6px 18px rgba(0, 113, 227, 0.34);
         }
         .login-demo-btn:active:not(:disabled) {
           transform: scale(0.99);

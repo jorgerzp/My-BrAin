@@ -35,7 +35,7 @@ export default function MiPerfil() {
 
   return (
     <DashboardLayout>
-        <header className="perfil-card glass animate-fade-in">
+        <header className="perfil-card apple-bubble-card animate-fade-in">
           <h1 className="dash-greeting">Mi perfil</h1>
           <p className="dash-sub">Datos de tu cuenta en MybrAIn.</p>
           <dl className="perfil-dl">
@@ -45,6 +45,14 @@ export default function MiPerfil() {
             <dd>{user?.username || '—'}</dd>
             <dt>Email</dt>
             <dd>{user?.email || '—'}</dd>
+            <dt>Cuenta común</dt>
+            <dd>{user?.cuenta_nombre || 'Personal'}</dd>
+            {Array.isArray(user?.miembros) && user.miembros.length > 0 && (
+              <>
+                <dt>Miembros con acceso</dt>
+                <dd>{user.miembros.map((m) => m.nombre || m.username).join(' · ')}</dd>
+              </>
+            )}
           </dl>
           <Link to="/dashboard" className="btn-secondary">
             Volver al inicio
@@ -65,7 +73,7 @@ export default function MiPerfil() {
         <style>{`
           .perfil-card {
             padding: 28px;
-            border-radius: 18px;
+            border-radius: 24px;
             max-width: min(480px, 100%);
           }
           .perfil-dl {
@@ -109,13 +117,13 @@ export default function MiPerfil() {
             background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
             color: #ffffff;
             border: none;
-            padding: 10px 16px;
-            border-radius: 12px;
+            padding: 11px 18px;
+            border-radius: 9999px;
             font-weight: 600;
             font-size: 0.875rem;
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
-            transition: opacity 0.2s;
+            transition: opacity 0.2s, transform 0.15s;
           }
           .btn-danger:hover {
             opacity: 0.9;

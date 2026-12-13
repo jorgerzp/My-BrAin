@@ -4,7 +4,7 @@ import DashboardLayout from '../components/DashboardLayout'
 export default function ModuloProximamente({ titulo, descripcion }) {
   return (
     <DashboardLayout>
-        <header className="mp-card glass animate-fade-in">
+        <header className="mp-card apple-bubble-card animate-fade-in">
           <h1 className="dash-greeting">{titulo}</h1>
           <p className="dash-sub">{descripcion || 'Estamos trabajando en este módulo.'}</p>
           <Link to="/dashboard" className="btn-secondary">
@@ -14,7 +14,7 @@ export default function ModuloProximamente({ titulo, descripcion }) {
         <style>{`
           .mp-card {
             padding: 28px;
-            border-radius: 18px;
+            border-radius: 24px;
             max-width: 560px;
           }
         `}</style>

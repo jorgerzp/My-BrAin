@@ -183,7 +183,7 @@ export default function MisTickets() {
           </header>
 
           <div className="mt-layout">
-            <section id="mis-tickets-nuevo" className="mt-panel mt-panel--add" aria-labelledby="mt-nuevo-title">
+            <section id="mis-tickets-nuevo" className="mt-panel apple-bubble-card mt-panel--add" aria-labelledby="mt-nuevo-title">
               <div className="mt-panel-head">
                 <h2 id="mt-nuevo-title" className="mt-panel-title">
                   Añadir ticket
@@ -202,7 +202,7 @@ export default function MisTickets() {
 
             <section
               id="mis-tickets-guardados"
-              className="mt-panel mt-panel--folder"
+              className="mt-panel apple-bubble-card mt-panel--folder"
               aria-labelledby="mt-folder-label"
             >
               <h2 id="mt-folder-label" className="mt-sr-only">
@@ -290,7 +290,7 @@ export default function MisTickets() {
                         <li key={t.ticketId} className="mt-card-li">
                           <button
                             type="button"
-                            className="mt-card mt-card-btn"
+                            className="mt-card mt-card-btn apple-bubble-card-interactive"
                             onClick={() => abrirDetalle(t.ticketId)}
                           >
                             <div className="mt-card-thumb-wrap">
@@ -317,6 +317,7 @@ export default function MisTickets() {
                                 {t.confirmadoEnBd && <span className="mt-badge mt-badge-bd">Finanzas</span>}
                               </p>
                               <p className="mt-card-date">
+                                {t.creadoPor?.nombre ? `Por ${t.creadoPor.nombre} · ` : ''}
                                 {t.creadoEn
                                   ? new Date(t.creadoEn).toLocaleDateString('es-ES', {
                                       day: 'numeric',
@@ -392,10 +393,14 @@ export default function MisTickets() {
                         <dd>{formatTs(detalle.fechaSubidaWeb)}</dd>
                       </div>
                       <div>
+                        <dt>Subido por</dt>
+                        <dd>{detalle.creadoPor?.nombre || '—'}</dd>
+                      </div>
+                      <div>
                         <dt>En Finanzas</dt>
                         <dd>
                           {detalle.fechaAnadidoFinanzas
-                            ? formatTs(detalle.fechaAnadidoFinanzas)
+                            ? `${formatTs(detalle.fechaAnadidoFinanzas)}${detalle.confirmadoPor?.nombre ? ` (${detalle.confirmadoPor.nombre})` : ''}`
                             : 'Aún no guardado en Finanzas'}
                         </dd>
                       </div>
@@ -487,14 +492,14 @@ export default function MisTickets() {
             border-radius: 6px;
           }
           .mt-inline-link {
-            color: #4a6f8f;
+            color: var(--color-accent);
             font-weight: 600;
             text-decoration: none;
-            border-bottom: 1px solid rgba(74, 111, 143, 0.35);
+            border-bottom: 1px solid rgba(0, 113, 227, 0.3);
           }
           .mt-inline-link:hover {
-            color: #355a78;
-            border-bottom-color: rgba(53, 90, 120, 0.55);
+            color: var(--color-accent-light);
+            border-bottom-color: currentColor;
           }
           .mt-sr-only {
             position: absolute;
@@ -531,14 +536,7 @@ export default function MisTickets() {
             }
           }
           .mt-panel {
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-radius: 22px;
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow:
-              0 1px 0 rgba(255, 255, 255, 0.9) inset,
-              0 14px 48px rgba(74, 69, 62, 0.07);
+            border-radius: 24px;
             overflow: hidden;
           }
           .mt-panel--folder {
@@ -546,13 +544,10 @@ export default function MisTickets() {
             flex-direction: column;
             overflow: hidden;
             min-height: 300px;
-            background: linear-gradient(180deg, rgba(255, 252, 248, 0.98) 0%, rgba(245, 236, 224, 0.55) 100%);
             transition: box-shadow 0.28s ease;
           }
           .mt-panel--folder:has(.mt-folder-collapsible[data-state='open']) {
-            box-shadow:
-              0 1px 0 rgba(255, 255, 255, 0.95) inset,
-              0 22px 56px rgba(120, 85, 45, 0.14);
+            box-shadow: 0 20px 52px rgba(0, 0, 0, 0.1);
           }
           .mt-folder-collapsible {
             display: flex;
